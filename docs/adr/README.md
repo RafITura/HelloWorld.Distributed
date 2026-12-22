@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+Each record explains one significant decision, its alternatives and its costs. Accepted records are not rewritten; a new record supersedes them.
+
+| ADR | Decision |
+|---|---|
+| [0001](0001-microservices-for-demonstration.md) | Use microservices for demonstration purposes |
+| [0002](0002-target-dotnet-10-lts.md) | Target .NET 10 LTS |
+| [0003](0003-cqrs-and-read-side-ownership.md) | Separate read and write stores, with one owner each |
+| [0004](0004-confluent-kafka-instead-of-masstransit.md) | Use Confluent.Kafka directly instead of MassTransit |
+| [0005](0005-event-contract-and-topics.md) | Event contract and topic design |
+| [0006](0006-transactional-outbox.md) | Transactional outbox with a single active publisher |
+| [0007](0007-consumer-idempotency-and-failures.md) | Consumer idempotency and failure handling |
+| [0008](0008-pin-mediatr-12.md) | Pin MediatR to 12.5.0 |
+| [0009](0009-authentication-with-keycloak.md) | Authentication with Keycloak and per-service validation |
+| [0010](0010-observability-pipeline.md) | Observability through an OpenTelemetry Collector |
+| [0011](0011-testing-strategy.md) | Testing strategy |
