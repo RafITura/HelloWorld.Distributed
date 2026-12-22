@@ -1,4 +1,5 @@
 using HelloWorld.CommandService.Application;
+using HelloWorld.CommandService.Infrastructure.Outbox;
 using HelloWorld.CommandService.Infrastructure.Persistence;
 using HelloWorld.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -26,9 +27,11 @@ public static class InfrastructureServices
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
 
         services.AddEventPublisher(kafkaServers);
+        services.AddSingleton(new OutboxOptions(connectionString));
+        services.AddHostedService<OutboxPublisher>();
 
-        services.AddSingleton<IdempotencyCleanup>();
-        services.AddHostedService(provider => provider.GetRequiredService<IdempotencyCleanup>());
+        services.AddSingleton<DatabaseCleanup>();
+        services.AddHostedService(provider => provider.GetRequiredService<DatabaseCleanup>());
 
         services.AddHealthChecks().AddDbContextCheck<CommandDbContext>("command_db", tags: [ReadyTag]);
 

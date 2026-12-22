@@ -44,7 +44,7 @@ public sealed class CommandDatabaseTests(CommandApiFactory factory)
             return context.SaveChangesAsync(Cancellation);
         });
 
-        await factory.Services.GetRequiredService<IdempotencyCleanup>().DeleteExpiredAsync(Cancellation);
+        await factory.Services.GetRequiredService<DatabaseCleanup>().RunAsync(Cancellation);
 
         var remaining = await factory.QueryAsync(context => context.IdempotencyRecords
             .Where(record => record.OwnerId == owner)

@@ -1,7 +1,7 @@
-using System.Net;
 using System.Text;
 using HelloWorld.Contracts;
-using Microsoft.AspNetCore.Hosting;
+using HelloWorld.TestSupport;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace HelloWorld.CommandService.IntegrationTests.Api;
@@ -18,7 +18,7 @@ public sealed class EventPublishingTests(CommandApiFactory factory)
         var updated = await (await _client.PutGreetingAsync(greeting.Id, "\"1\"")).ReadAsync<GreetingDto>();
         await _client.DeleteGreetingAsync(greeting.Id, "\"2\"");
 
-        var events = ReadEvents(greeting.Id);
+        var events = await WaitForEventsAsync(greeting.Id, count: 3);
 
         Assert.Equal([1, 2, 3], events.Select(published => published.AggregateVersion));
         Assert.Equal(3, events.Select(published => published.EventId).Distinct().Count());
@@ -37,7 +37,7 @@ public sealed class EventPublishingTests(CommandApiFactory factory)
         await _client.PutGreetingAsync(first.Id, "\"9\"");
         await _client.DeleteGreetingAsync(first.Id, "\"9\"");
 
-        Assert.Single(ReadEvents(first.Id));
+        Assert.Equal(1, await factory.QueryAsync(context => context.OutboxMessages.CountAsync(message => message.AggregateId == first.Id, TestContext.Current.CancellationToken)));
     }
 
     [Theory]
@@ -53,17 +53,11 @@ public sealed class EventPublishingTests(CommandApiFactory factory)
         Assert.Equal(accepted, response.Headers.GetValues("X-Correlation-Id").Single() == supplied);
     }
 
-    // Documents the dual-write problem. The outbox in Phase 8 must turn this around.
-    [Fact]
-    public async Task An_event_is_lost_when_Kafka_is_unavailable()
+    private async Task<List<IntegrationEvent>> WaitForEventsAsync(Guid greetingId, int count)
     {
-        await using var host = factory.WithWebHostBuilder(builder => builder.UseSetting("Kafka:BootstrapServers", "127.0.0.1:1"));
+        await Eventually.TrueAsync(() => ReadEvents(greetingId).Count >= count, "the events reach Kafka");
 
-        var response = await factory.CreateUserClient(host: host).PostGreetingAsync();
-        var greeting = await response.ReadAsync<GreetingDto>();
-
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Empty(ReadEvents(greeting.Id));
+        return ReadEvents(greetingId);
     }
 
     private List<IntegrationEvent> ReadEvents(Guid greetingId) =>

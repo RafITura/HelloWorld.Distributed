@@ -87,7 +87,7 @@ internal sealed class ConsumerScenario : IAsyncDisposable
     }
 
     public Task SendAsync(IntegrationEvent integrationEvent, int partition = 0) =>
-        SendAsync(EventSerializer.Serialize(integrationEvent), partition);
+        SendAsync(Encoding.UTF8.GetBytes(EventSerializer.Serialize(integrationEvent)), partition);
 
     public Task SendAsync(string value) => SendAsync(Encoding.UTF8.GetBytes(value), partition: 0);
 

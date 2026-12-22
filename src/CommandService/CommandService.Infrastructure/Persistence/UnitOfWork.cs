@@ -1,47 +1,24 @@
-using Confluent.Kafka;
 using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Domain;
-using HelloWorld.Contracts;
-using HelloWorld.Messaging;
+using HelloWorld.CommandService.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace HelloWorld.CommandService.Infrastructure.Persistence;
 
-internal sealed partial class UnitOfWork(CommandDbContext context, IEventPublisher publisher, IRequestContext request, ILogger<UnitOfWork> logger)
-    : IUnitOfWork
+internal sealed class UnitOfWork(CommandDbContext context, IRequestContext request) : IUnitOfWork
 {
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        // Collect first: a deleted greeting is no longer tracked after saving.
-        var events = context.ChangeTracker.Entries<Greeting>()
+        var messages = context.ChangeTracker.Entries<Greeting>()
             .SelectMany(entry => entry.Entity.Events)
-            .Select(greetingEvent => IntegrationEventMapper.Map(greetingEvent, request))
+            .Select(greetingEvent => OutboxMessage.From(IntegrationEventMapper.Map(greetingEvent, request)))
             .ToList();
+        context.OutboxMessages.AddRange(messages);
 
-        await SaveAsync(cancellationToken);
-
-        // DUAL WRITE: the greeting is saved, but a crash or a Kafka failure from here on loses the
-        // event. Phase 8 replaces this with the transactional outbox.
-        foreach (var integrationEvent in events)
-        {
-            try
-            {
-                await publisher.PublishAsync(GreetingTopics.Events, integrationEvent);
-            }
-            catch (KafkaException exception)
-            {
-                LogEventLost(exception, integrationEvent.EventType, integrationEvent.EventId);
-            }
-        }
-    }
-
-    private async Task SaveAsync(CancellationToken cancellationToken)
-    {
         try
         {
-            // EF Core wraps all changes from one call in a single transaction.
+            // One call is one transaction: the greeting and its events are saved together or not at all.
             await context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException exception) when (exception.Entries is [{ Entity: Greeting } entry])
@@ -58,7 +35,4 @@ internal sealed partial class UnitOfWork(CommandDbContext context, IEventPublish
             };
         }
     }
-
-    [LoggerMessage(LogLevel.Error, "Lost {EventType} {EventId}: it was saved but could not be published")]
-    private partial void LogEventLost(Exception exception, string eventType, Guid eventId);
 }
