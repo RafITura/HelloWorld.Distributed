@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+
+# Test output
+TestResults/
+coverage*.xml
+
+# Editors
+.vs/
+.idea/
+.vscode/
+*.user
+
+# Local settings and secrets
+.env
+appsettings.*.local.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

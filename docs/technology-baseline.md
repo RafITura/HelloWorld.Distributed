@@ -42,3 +42,7 @@ Each image is pinned to an exact version, never `latest`, in the phase that intr
 
 - .NET 10 SDK and Git.
 - Docker with Compose, from Phase 6 onwards.
+
+## Source of truth
+
+`Directory.Packages.props` holds the versions the build uses. This page records why they were chosen.
