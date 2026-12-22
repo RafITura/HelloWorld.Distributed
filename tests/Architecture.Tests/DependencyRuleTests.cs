@@ -17,6 +17,15 @@ public sealed class DependencyRuleTests
     }
 
     [Fact]
+    public void Contracts_have_no_dependencies()
+    {
+        var contracts = Find("Contracts");
+
+        Assert.Empty(contracts.ProjectReferences);
+        Assert.Empty(contracts.PackageReferences);
+    }
+
+    [Fact]
     public void Application_references_only_domain()
     {
         Assert.Equal(["CommandService.Domain"], Find("CommandService.Application").ProjectReferences);
