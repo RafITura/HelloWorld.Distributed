@@ -1,6 +1,6 @@
 # ADR-0013: HTTP API conventions and error model
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
