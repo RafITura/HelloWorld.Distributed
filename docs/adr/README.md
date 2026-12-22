@@ -21,3 +21,4 @@ Each record explains one significant decision, its alternatives and its costs. A
 | [0015](0015-persistence-and-transactions.md) | Persistence, transactions and idempotent creates |
 | [0016](0016-rancher-desktop.md) | Rancher Desktop for local containers |
 | [0017](0017-kafka-publishing-and-consuming.md) | Kafka publishing and the shared consumer |
+| [0018](0018-outbox-implementation.md) | Outbox implementation |
