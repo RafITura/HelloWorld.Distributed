@@ -15,3 +15,4 @@ Each record explains one significant decision, its alternatives and its costs. A
 | [0009](0009-authentication-with-keycloak.md) | Authentication with Keycloak and per-service validation |
 | [0010](0010-observability-pipeline.md) | Observability through an OpenTelemetry Collector |
 | [0011](0011-testing-strategy.md) | Testing strategy |
+| [0012](0012-solution-structure.md) | One repository, layered only where rules exist |

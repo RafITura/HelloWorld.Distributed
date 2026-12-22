@@ -1,0 +1,44 @@
+# Solution structure
+
+The rules and reasoning are in [ADR-0012](../adr/0012-solution-structure.md). Projects are created in
+the phase shown, so the repository contains no empty placeholders for future services.
+
+```text
+src/
+  CommandService/
+    CommandService.Domain/            Phase 3   Greeting rules
+    CommandService.Application/       Phase 3   Commands, handlers, ports
+    CommandService.Infrastructure/    Phase 3   EF Core, outbox
+    CommandService.Api/               Phase 3   HTTP and composition root
+  Gateway/                            Phase 10  YARP, authentication, rate limits
+  ReadSide/
+    ReadSide.Persistence/             Phase 9   Read model and migrations
+    ReadSide.QueryApi/                Phase 9   Queries
+    ReadSide.Projector/               Phase 9   Kafka to read model
+  NotificationService/                Phase 9   Independent consumer
+  Shared/
+    Contracts/                        Phase 7   Integration events
+    Messaging/                        Phase 7   Kafka consumer host
+    ServiceDefaults/                  Phase 12  Logging, telemetry, health
+tests/
+  Architecture.Tests/                 Phase 3   Dependency rules
+  CommandService.UnitTests/           Phase 4
+  CommandService.IntegrationTests/    Phase 6
+  (other services follow the same pattern)
+  EndToEnd.Tests/                     Phase 11
+deploy/                               Phase 6   Compose files and configuration
+docs/
+```
+
+## Command Service dependencies
+
+```mermaid
+flowchart TD
+    Api --> Application
+    Api --> Infrastructure
+    Infrastructure --> Application
+    Application --> Domain
+```
+
+Infrastructure implements interfaces that Application defines, so business code never depends on
+PostgreSQL or Kafka.
