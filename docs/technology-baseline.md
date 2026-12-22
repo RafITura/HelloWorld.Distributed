@@ -1,0 +1,44 @@
+# Technology baseline
+
+Checked against nuget.org on 2026-12-22. The versions restored and built together in
+a throwaway `net10.0` project, which does not prove runtime behaviour.
+
+| Purpose | Package | Version |
+|---|---|---|
+| CQRS dispatch | MediatR | 12.5.0 |
+| Validation | FluentValidation.DependencyInjectionExtensions | 12.2.0 |
+| Kafka client | Confluent.Kafka | 2.16.0 |
+| ORM | Microsoft.EntityFrameworkCore, .Design | 10.0.16 |
+| PostgreSQL provider | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
+| Database health check | Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore | 10.0.16 |
+| Gateway | Yarp.ReverseProxy | 2.3.0 |
+| Authentication | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.16 |
+| Security override | Microsoft.Bcl.Cryptography | 10.0.16 |
+| OpenAPI | Microsoft.AspNetCore.OpenApi | 10.0.16 |
+| HTTP resilience (Polly) | Microsoft.Extensions.Http.Resilience | 10.11.1 |
+| Logging | Serilog.AspNetCore | 10.0.0 |
+| Telemetry | OpenTelemetry.Extensions.Hosting | 1.22.0 |
+| Telemetry | OpenTelemetry.Instrumentation.AspNetCore | 1.22.0 |
+| Telemetry | OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.22.0 |
+| Database tracing | Npgsql.OpenTelemetry | 10.0.4 |
+| Tests | xunit.v3.mtp-off | 4.0.4 |
+| Tests | xunit.runner.visualstudio | 4.0.2 |
+| Tests | Microsoft.NET.Test.Sdk | 18.13.0 |
+| Tests | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 |
+| Tests | Testcontainers.PostgreSql, Testcontainers.Kafka | 4.17.0 |
+
+## Security override
+
+JwtBearer 10.0.16 brings in `Microsoft.Bcl.Cryptography` 10.0.2, which has a high-severity denial of
+service advisory, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg). Pinning
+10.0.16 cleared the vulnerability audit. Remove the override when JwtBearer no longer needs it.
+
+## Container images
+
+PostgreSQL, Apache Kafka, Kafka UI, Keycloak, OpenTelemetry Collector, Tempo, Prometheus and Grafana.
+Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
+
+## Development machine
+
+- .NET 10 SDK and Git.
+- Docker with Compose, from Phase 6 onwards.
