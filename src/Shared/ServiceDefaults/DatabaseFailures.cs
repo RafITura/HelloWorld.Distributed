@@ -22,4 +22,18 @@ public static class DatabaseFailures
 
         return false;
     }
+
+    /// <summary>Whether a request failed only because the database is unreachable, restarting or overloaded.</summary>
+    public static bool IsOutage(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is NpgsqlException { IsTransient: true } or PostgresException { SqlState: ['5', '7', 'P', ..] })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
