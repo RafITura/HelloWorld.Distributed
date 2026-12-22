@@ -1,0 +1,45 @@
+using Xunit;
+
+namespace HelloWorld.Architecture.Tests;
+
+/// <summary>Enforces the dependency rules in ADR-0012.</summary>
+public sealed class DependencyRuleTests
+{
+    private static readonly IReadOnlyList<SourceProject> _projects = SourceProject.LoadAll();
+
+    [Fact]
+    public void Domain_has_no_dependencies()
+    {
+        var domain = Find("CommandService.Domain");
+
+        Assert.Empty(domain.ProjectReferences);
+        Assert.Empty(domain.PackageReferences);
+    }
+
+    [Fact]
+    public void Application_references_only_domain()
+    {
+        Assert.Equal(["CommandService.Domain"], Find("CommandService.Application").ProjectReferences);
+    }
+
+    [Fact]
+    public void Infrastructure_does_not_reference_api()
+    {
+        Assert.DoesNotContain("CommandService.Api", Find("CommandService.Infrastructure").ProjectReferences);
+    }
+
+    [Fact]
+    public void Projects_reference_only_their_own_service_or_shared_code()
+    {
+        var violations =
+            from project in _projects
+            from reference in project.ProjectReferences
+            let target = Find(reference)
+            where target.Area != project.Area && target.Area != SourceProject.SharedArea
+            select $"{project.Name} -> {target.Name}";
+
+        Assert.Empty(violations);
+    }
+
+    private static SourceProject Find(string name) => Assert.Single(_projects, project => project.Name == name);
+}

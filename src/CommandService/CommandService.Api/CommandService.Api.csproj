@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\CommandService.Application\CommandService.Application.csproj" />
+    <ProjectReference Include="..\CommandService.Infrastructure\CommandService.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
