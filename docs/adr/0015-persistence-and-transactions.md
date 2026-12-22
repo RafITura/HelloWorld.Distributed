@@ -1,6 +1,6 @@
 # ADR-0015: Persistence, transactions and idempotent creates
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
