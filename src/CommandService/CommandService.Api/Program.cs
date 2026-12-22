@@ -17,10 +17,14 @@ builder.Services.AddOpenApi();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(
     builder.Configuration.GetConnectionString("CommandDb")
-    ?? throw new InvalidOperationException("The connection string 'CommandDb' is missing."));
+    ?? throw new InvalidOperationException("The connection string 'CommandDb' is missing."),
+    builder.Configuration["Kafka:BootstrapServers"]
+    ?? throw new InvalidOperationException("The setting 'Kafka:BootstrapServers' is missing."));
 
 var app = builder.Build();
 
@@ -32,6 +36,7 @@ if (args is ["migrate"])
     return;
 }
 
+app.Use(HttpRequestContext.AssignCorrelationIdAsync);
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();

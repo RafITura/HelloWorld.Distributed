@@ -7,11 +7,14 @@
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/Contracts/Contracts.csproj" />
+    <Project Path="src/Shared/Messaging/Messaging.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
     <Project Path="tests/CommandService.IntegrationTests/CommandService.IntegrationTests.csproj" />
     <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
     <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
+    <Project Path="tests/Messaging.IntegrationTests/Messaging.IntegrationTests.csproj" />
+    <Project Path="tests/TestSupport/TestSupport.csproj" />
   </Folder>
 </Solution>

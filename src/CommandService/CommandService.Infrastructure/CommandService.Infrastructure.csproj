@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CommandService.Application\CommandService.Application.csproj" />
+    <ProjectReference Include="..\..\Shared\Messaging\Messaging.csproj" />
   </ItemGroup>
 </Project>

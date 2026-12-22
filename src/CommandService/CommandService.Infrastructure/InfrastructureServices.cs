@@ -1,5 +1,6 @@
 using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Infrastructure.Persistence;
+using HelloWorld.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +12,7 @@ public static class InfrastructureServices
 {
     public const string ReadyTag = "ready";
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, string kafkaServers)
     {
         services.AddDbContext<CommandDbContext>(options => options
             .UseNpgsql(connectionString)
@@ -20,9 +21,11 @@ public static class InfrastructureServices
                 (CoreEventId.SaveChangesFailed, LogLevel.Debug),
                 (RelationalEventId.CommandError, LogLevel.Debug))));
 
-        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<CommandDbContext>());
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IGreetingRepository, GreetingRepository>();
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
+
+        services.AddEventPublisher(kafkaServers);
 
         services.AddSingleton<IdempotencyCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<IdempotencyCleanup>());

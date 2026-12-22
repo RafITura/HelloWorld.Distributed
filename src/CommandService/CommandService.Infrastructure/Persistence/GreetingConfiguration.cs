@@ -29,6 +29,8 @@ internal sealed class GreetingConfiguration : IEntityTypeConfiguration<Greeting>
         // Adds "AND version = <loaded version>" to every UPDATE and DELETE.
         builder.Property(greeting => greeting.Version).HasColumnName("version").IsConcurrencyToken();
 
+        builder.Ignore(greeting => greeting.Events);
+
         builder.HasIndex(greeting => new { greeting.OwnerId, greeting.Language, greeting.Message })
             .IsUnique()
             .HasDatabaseName(UniqueContentIndex);

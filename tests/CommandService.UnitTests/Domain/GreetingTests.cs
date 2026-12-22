@@ -44,4 +44,30 @@ public sealed class GreetingTests
         Assert.Equal(1, greeting.Version);
         Assert.Equal(_hello, greeting.Message);
     }
+
+    [Fact]
+    public void Every_change_records_an_event_with_its_version()
+    {
+        var greeting = Greeting.Create("alice", _hello, _english, _created);
+        greeting.Edit("alice", 1, _goodbye, _english, _created.AddHours(1));
+        greeting.Delete("alice", 2, _created.AddHours(2));
+
+        Assert.Equal(
+            [
+                new GreetingCreated(greeting.Id, "alice", 1, _hello, _english, _created),
+                new GreetingUpdated(greeting.Id, "alice", 2, _goodbye, _english, _created, _created.AddHours(1)),
+                new GreetingDeleted(greeting.Id, "alice", 3, _created.AddHours(2)),
+            ],
+            greeting.Events);
+    }
+
+    [Fact]
+    public void Rejected_changes_record_nothing()
+    {
+        var greeting = Greeting.Create("alice", _hello, _english, _created);
+
+        Assert.Throws<GreetingOwnershipException>(() => greeting.Delete("bob", 1, _created));
+
+        Assert.Single(greeting.Events);
+    }
 }
