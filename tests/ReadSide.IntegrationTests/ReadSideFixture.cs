@@ -60,6 +60,17 @@ public sealed class ReadSideFixture : IAsyncLifetime
         });
     }
 
+    /// <summary>The same API, but its database does not answer.</summary>
+    public HttpClient CreateClientWithoutDatabase()
+    {
+        var client = (_queryApi ?? throw NotStarted())
+            .WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:ReadDb", "Host=127.0.0.1;Port=1"))
+            .CreateClient();
+        client.DefaultRequestHeaders.Authorization = _tokens.ForNewUser("greetings:read");
+
+        return client;
+    }
+
     public HttpClient CreateClient(string? scope = "greetings:read")
     {
         var client = (_queryApi ?? throw NotStarted()).CreateClient();

@@ -11,6 +11,7 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 builder.Services.AddTokenSecurity();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GreetingExceptionHandler>();
+builder.Services.AddExceptionHandler<DatabaseOutageHandler>();
 builder.Services.AddOpenApi();
 
 // Return 400 for unreadable requests in every environment. Development would otherwise throw.

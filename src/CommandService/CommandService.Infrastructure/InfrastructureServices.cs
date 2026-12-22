@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace HelloWorld.CommandService.Infrastructure;
 
@@ -13,8 +14,12 @@ public static class InfrastructureServices
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, string kafkaServers)
     {
+        // The defaults of 15 and 30 seconds would keep users waiting and requests piling up.
+        var requestConnection = new NpgsqlConnectionStringBuilder(connectionString) { Timeout = 3, CommandTimeout = 5 };
+
         services.AddDbContext<CommandDbContext>(options => options
-            .UseNpgsql(connectionString)
+            .UseNpgsql(requestConnection.ConnectionString, npgsql => npgsql.ExecutionStrategy(dependencies => new UnsavedOnlyRetryStrategy(dependencies)))
+            .AddInterceptors(new CommitTracker())
             .ConfigureWarnings(warnings => warnings.Log(
                 // Lost races are expected, and the web host already logs unexpected exceptions once.
                 (CoreEventId.SaveChangesFailed, LogLevel.Debug),
@@ -39,6 +44,10 @@ public static class InfrastructureServices
     public static async Task MigrateDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<CommandDbContext>().Database.MigrateAsync(cancellationToken);
+        var database = scope.ServiceProvider.GetRequiredService<CommandDbContext>().Database;
+
+        // Building an index on a large table takes much longer than a request may.
+        database.SetCommandTimeout(TimeSpan.FromMinutes(10));
+        await database.MigrateAsync(cancellationToken);
     }
 }

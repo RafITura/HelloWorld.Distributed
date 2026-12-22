@@ -182,6 +182,24 @@ public sealed class QueryApiTests(ReadSideFixture fixture) : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task Readers_do_not_notice_a_database_restart()
+    {
+        await GetPageAsync(string.Empty);
+        await fixture.Database.DisconnectAllAsync();
+
+        await GetPageAsync(string.Empty);
+    }
+
+    [Fact]
+    public async Task An_unreachable_database_gives_503()
+    {
+        var response = await fixture.CreateClientWithoutDatabase().GetAsync(Path, Cancellation);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.NotNull(response.Headers.RetryAfter);
+    }
+
     private async Task<PageDto> GetPageAsync(string query) =>
         await _client.GetFromJsonAsync<PageDto>(Path + query, Cancellation)
         ?? throw new InvalidOperationException("The response body was empty.");

@@ -39,6 +39,16 @@ public sealed class TestDatabase : IAsyncDisposable
 
     public Task ExecuteAsync(string sql) => ExecuteAsync(ConnectionString, sql);
 
+    /// <summary>What services experience when PostgreSQL restarts.</summary>
+    public async Task DisconnectAllAsync()
+    {
+        await ExecuteAsync(_adminConnectionString, $"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{_name}'");
+
+        // The test's own connections. Services use different settings, so they keep their broken ones.
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        NpgsqlConnection.ClearPool(connection);
+    }
+
     public async ValueTask DisposeAsync() =>
         await ExecuteAsync(_adminConnectionString, $"DROP DATABASE {_name} WITH (FORCE)");
 
