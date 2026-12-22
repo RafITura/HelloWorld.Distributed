@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\CommandService.Domain\CommandService.Domain.csproj" />
+  </ItemGroup>
+</Project>
