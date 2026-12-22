@@ -24,7 +24,8 @@ internal static class GreetingEndpoints
         group.MapPost("/", CreateAsync)
             .WithName("CreateGreeting")
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdateGreeting")
@@ -43,9 +44,14 @@ internal static class GreetingEndpoints
     }
 
     private static async Task<Created<GreetingDetails>> CreateAsync(
-        GreetingRequest body, ClaimsPrincipal user, HttpResponse response, ISender sender, CancellationToken cancellationToken)
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        GreetingRequest body,
+        ClaimsPrincipal user,
+        HttpResponse response,
+        ISender sender,
+        CancellationToken cancellationToken)
     {
-        var greeting = await sender.Send(new CreateGreetingCommand(user.GetActorId(), body.Message, body.Language), cancellationToken);
+        var greeting = await sender.Send(new CreateGreetingCommand(user.GetActorId(), body.Message, body.Language, idempotencyKey), cancellationToken);
         EntityVersion.WriteETag(response, greeting.Version);
 
         return TypedResults.Created($"{BasePath}/{greeting.Id}", greeting);

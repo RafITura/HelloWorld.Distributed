@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace HelloWorld.CommandService.ApiTests;
+namespace HelloWorld.CommandService.IntegrationTests.Api;
 
 /// <summary>The test's own view of the API, so an accidental contract change breaks a test.</summary>
 internal sealed record GreetingDto(Guid Id, string Message, string Language, int Version, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
@@ -12,8 +12,17 @@ internal static class GreetingApi
 
     private static CancellationToken Cancellation => Xunit.TestContext.Current.CancellationToken;
 
-    public static Task<HttpResponseMessage> PostGreetingAsync(this HttpClient client, string? message = "Hello", string? language = "en-GB") =>
-        client.PostAsJsonAsync(Path, new { message, language }, Cancellation);
+    public static Task<HttpResponseMessage> PostGreetingAsync(this HttpClient client, string? message = "Hello", string? language = "en-GB", string? idempotencyKey = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, Path) { Content = JsonContent.Create(new { message, language }) };
+
+        if (idempotencyKey is not null)
+        {
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
+        }
+
+        return client.SendAsync(request, Cancellation);
+    }
 
     public static async Task<GreetingDto> CreateGreetingAsync(this HttpClient client, string message = "Hello")
     {

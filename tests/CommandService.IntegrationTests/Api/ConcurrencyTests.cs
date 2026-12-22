@@ -1,10 +1,10 @@
 using System.Net;
 using Xunit;
 
-namespace HelloWorld.CommandService.ApiTests;
+namespace HelloWorld.CommandService.IntegrationTests.Api;
 
-/// <summary>These rules must hold for any storage, so they will also run against PostgreSQL.</summary>
-public sealed class ConcurrencyTests(CommandApiFactory factory) : IClassFixture<CommandApiFactory>
+/// <summary>Many simultaneous requests, each on its own database connection.</summary>
+public sealed class ConcurrencyTests(CommandApiFactory factory)
 {
     private const int Requests = 50;
 

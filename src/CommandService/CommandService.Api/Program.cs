@@ -1,6 +1,7 @@
 using HelloWorld.CommandService.Api;
 using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Infrastructure;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,17 +11,26 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 builder.Services.AddTokenSecurity();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GreetingExceptionHandler>();
-builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 // Return 400 for unreadable requests in every environment. Development would otherwise throw.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IGreetingRepository, InMemoryGreetingRepository>();
 builder.Services.AddApplication();
+builder.Services.AddInfrastructure(
+    builder.Configuration.GetConnectionString("CommandDb")
+    ?? throw new InvalidOperationException("The connection string 'CommandDb' is missing."));
 
 var app = builder.Build();
+
+// Migrations are a separate deployment step, so instances never race to change the schema and the
+// running service does not need permission to do it.
+if (args is ["migrate"])
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -28,11 +38,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGreetingEndpoints();
-app.MapHealthChecks("/health/live").AllowAnonymous();
+// Live means the process responds. Restarting it would not fix a database, so only readiness checks that.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(InfrastructureServices.ReadyTag) }).AllowAnonymous();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
 }
 
-app.Run();
+await app.RunAsync();

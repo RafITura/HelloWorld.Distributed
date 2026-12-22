@@ -47,7 +47,7 @@ public sealed class Greeting
     }
 
     /// <summary>
-    /// Checks the loaded copy only. Two requests can both pass, so storage must compare the version
+    /// Checks the loaded copy only. Two requests can both pass, so the database compares the version
     /// again as part of the write.
     /// </summary>
     public void EnsureCanBeChanged(string actorId, int expectedVersion)
@@ -62,7 +62,4 @@ public sealed class Greeting
             throw new GreetingVersionConflictException(expectedVersion);
         }
     }
-
-    /// <summary>An independent copy, so in-memory storage never shares a mutable instance.</summary>
-    public Greeting Copy() => new(Id, OwnerId, Message, Language, Version, CreatedAtUtc, UpdatedAtUtc);
 }
