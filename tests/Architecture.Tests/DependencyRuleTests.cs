@@ -47,6 +47,13 @@ public sealed class DependencyRuleTests
     }
 
     [Fact]
+    public void Query_api_only_reads_the_database()
+    {
+        // No messaging: a query must never publish or consume events.
+        Assert.Equal(["ReadSide.Persistence", "ServiceDefaults"], Find("ReadSide.QueryApi").ProjectReferences);
+    }
+
+    [Fact]
     public void Projects_reference_only_their_own_service_or_shared_code()
     {
         var violations =
