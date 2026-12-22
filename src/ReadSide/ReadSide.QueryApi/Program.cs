@@ -22,7 +22,7 @@ builder.Services.AddMediatR(configuration => configuration
     .AddOpenBehavior(typeof(ValidationBehavior<,>)));
 
 // Reads change nothing, so any temporary failure may be retried. Short limits keep users from waiting.
-var readDb = new NpgsqlConnectionStringBuilder(builder.Configuration.GetRequired("ConnectionStrings:ReadDb")) { Timeout = 3, CommandTimeout = 5 };
+var readDb = new NpgsqlConnectionStringBuilder(builder.Configuration.GetRequired("ConnectionStrings:ReadDb")) { Timeout = 2, CommandTimeout = 5 };
 builder.Services.AddReadDatabase(readDb.ConnectionString, npgsql => npgsql.EnableRetryOnFailure(maxRetryCount: 2, maxRetryDelay: TimeSpan.FromSeconds(1), errorCodesToAdd: null));
 
 var app = builder.Build();

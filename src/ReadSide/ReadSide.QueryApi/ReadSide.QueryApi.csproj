@@ -1,9 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup>
-    <!-- Shared with the Command Service, so one development token works for both. -->
-    <UserSecretsId>helloworld-distributed</UserSecretsId>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="MediatR" />
