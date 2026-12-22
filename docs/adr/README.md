@@ -22,3 +22,4 @@ Each record explains one significant decision, its alternatives and its costs. A
 | [0016](0016-rancher-desktop.md) | Rancher Desktop for local containers |
 | [0017](0017-kafka-publishing-and-consuming.md) | Kafka publishing and the shared consumer |
 | [0018](0018-outbox-implementation.md) | Outbox implementation |
+| [0019](0019-read-side-and-notifications.md) | Read side and notifications |
