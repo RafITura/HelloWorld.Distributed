@@ -1,6 +1,6 @@
 # ADR-0018: Outbox implementation
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
