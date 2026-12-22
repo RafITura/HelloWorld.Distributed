@@ -1,6 +1,6 @@
 # ADR-0017: Kafka publishing and the shared consumer
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
