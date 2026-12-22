@@ -12,6 +12,8 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | ORM | Microsoft.EntityFrameworkCore, .Design | 10.0.16 |
 | PostgreSQL provider | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
 | Database health check | Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore | 10.0.16 |
+| Background work | Microsoft.Extensions.Hosting.Abstractions | 10.0.16 |
+| Migrations tool | dotnet-ef | 10.0.16 |
 | Gateway | Yarp.ReverseProxy | 2.3.0 |
 | Authentication | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.16 |
 | Security override | Microsoft.Bcl.Cryptography | 10.0.16 |
@@ -38,7 +40,7 @@ service advisory, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-
 ## Container images
 
 PostgreSQL, Apache Kafka, Kafka UI, Keycloak, OpenTelemetry Collector, Tempo, Prometheus and Grafana.
-Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
+PostgreSQL uses `postgres:17.12`. Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
 
 ## Development machine
 
