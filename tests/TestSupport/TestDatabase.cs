@@ -1,13 +1,13 @@
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace HelloWorld.CommandService.IntegrationTests;
+namespace HelloWorld.TestSupport;
 
 /// <summary>
 /// A new, empty PostgreSQL database. It runs in a container by default. Set GREETINGS_TEST_POSTGRES to
 /// an administrator connection string to use an existing server on a machine without a container engine.
 /// </summary>
-internal sealed class TestDatabase : IAsyncDisposable
+public sealed class TestDatabase : IAsyncDisposable
 {
     private const string ServerVariable = "GREETINGS_TEST_POSTGRES";
 
