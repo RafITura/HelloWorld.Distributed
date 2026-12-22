@@ -1,6 +1,6 @@
 # ADR-0012: One repository, layered only where rules exist
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
