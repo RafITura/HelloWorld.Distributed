@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -9,17 +10,26 @@ namespace HelloWorld.CommandService.Domain;
 /// </summary>
 public sealed partial record LanguageTag
 {
+    public const string Field = "language";
+
     private LanguageTag(string value) => Value = value;
 
     public string Value { get; }
 
-    public static LanguageTag Create(string? input)
+    public static LanguageTag Create(string? input) =>
+        TryCreate(input, out var language, out var error) ? language : throw new InvalidGreetingException(Field, error);
+
+    public static bool TryCreate(string? input, [NotNullWhen(true)] out LanguageTag? language, [NotNullWhen(false)] out string? error)
     {
+        language = null;
+        error = null;
+
         var match = Format().Match(input?.Trim() ?? string.Empty);
 
         if (!match.Success)
         {
-            throw new InvalidGreetingException("language", "Language must be a tag such as 'en' or 'en-GB'.");
+            error = "Language must be a tag such as 'en' or 'en-GB'.";
+            return false;
         }
 
         var parts = new List<string> { match.Groups["language"].Value.ToLowerInvariant() };
@@ -34,7 +44,8 @@ public sealed partial record LanguageTag
             parts.Add(region.Value.ToUpperInvariant());
         }
 
-        return new LanguageTag(string.Join('-', parts));
+        language = new LanguageTag(string.Join('-', parts));
+        return true;
     }
 
     public override string ToString() => Value;

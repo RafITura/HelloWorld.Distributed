@@ -1,23 +1,13 @@
 using System.Security.Claims;
 using HelloWorld.CommandService.Application;
-using HelloWorld.CommandService.Domain;
+using HelloWorld.CommandService.Application.Commands;
+using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HelloWorld.CommandService.Api;
 
 internal sealed record GreetingRequest(string? Message, string? Language);
-
-internal sealed record GreetingResponse(Guid Id, string Message, string Language, int Version, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc)
-{
-    public static GreetingResponse From(Greeting greeting) => new(
-        greeting.Id,
-        greeting.Message.Value,
-        greeting.Language.Value,
-        greeting.Version,
-        greeting.CreatedAtUtc,
-        greeting.UpdatedAtUtc);
-}
 
 internal static class GreetingEndpoints
 {
@@ -52,22 +42,22 @@ internal static class GreetingEndpoints
             .ProducesProblem(StatusCodes.Status428PreconditionRequired);
     }
 
-    private static async Task<Created<GreetingResponse>> CreateAsync(
-        GreetingRequest body, ClaimsPrincipal user, HttpResponse response, GreetingService service, CancellationToken cancellationToken)
+    private static async Task<Created<GreetingDetails>> CreateAsync(
+        GreetingRequest body, ClaimsPrincipal user, HttpResponse response, ISender sender, CancellationToken cancellationToken)
     {
-        var greeting = await service.CreateAsync(user.GetActorId(), body.Message, body.Language, cancellationToken);
+        var greeting = await sender.Send(new CreateGreetingCommand(user.GetActorId(), body.Message, body.Language), cancellationToken);
         EntityVersion.WriteETag(response, greeting.Version);
 
-        return TypedResults.Created($"{BasePath}/{greeting.Id}", GreetingResponse.From(greeting));
+        return TypedResults.Created($"{BasePath}/{greeting.Id}", greeting);
     }
 
-    private static async Task<Results<Ok<GreetingResponse>, ProblemHttpResult>> UpdateAsync(
+    private static async Task<Results<Ok<GreetingDetails>, ProblemHttpResult>> UpdateAsync(
         Guid id,
         [FromHeader(Name = "If-Match")] string? ifMatch,
         GreetingRequest body,
         ClaimsPrincipal user,
         HttpResponse response,
-        GreetingService service,
+        ISender sender,
         CancellationToken cancellationToken)
     {
         if (EntityVersion.ReadIfMatch(ifMatch, out var version) is { } problem)
@@ -75,17 +65,17 @@ internal static class GreetingEndpoints
             return problem;
         }
 
-        var greeting = await service.UpdateAsync(id, user.GetActorId(), version, body.Message, body.Language, cancellationToken);
+        var greeting = await sender.Send(new UpdateGreetingCommand(id, user.GetActorId(), version, body.Message, body.Language), cancellationToken);
         EntityVersion.WriteETag(response, greeting.Version);
 
-        return TypedResults.Ok(GreetingResponse.From(greeting));
+        return TypedResults.Ok(greeting);
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> DeleteAsync(
         Guid id,
         [FromHeader(Name = "If-Match")] string? ifMatch,
         ClaimsPrincipal user,
-        GreetingService service,
+        ISender sender,
         CancellationToken cancellationToken)
     {
         if (EntityVersion.ReadIfMatch(ifMatch, out var version) is { } problem)
@@ -93,7 +83,7 @@ internal static class GreetingEndpoints
             return problem;
         }
 
-        await service.DeleteAsync(id, user.GetActorId(), version, cancellationToken);
+        await sender.Send(new DeleteGreetingCommand(id, user.GetActorId(), version), cancellationToken);
 
         return TypedResults.NoContent();
     }

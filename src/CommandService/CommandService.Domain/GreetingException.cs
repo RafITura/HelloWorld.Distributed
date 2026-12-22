@@ -7,10 +7,16 @@ public abstract class GreetingException(string code, string message) : Exception
     public string Code { get; } = code;
 }
 
-public sealed class InvalidGreetingException(string field, string message)
-    : GreetingException("greeting.invalid", message)
+/// <param name="errors">Every problem found, grouped by field.</param>
+public sealed class InvalidGreetingException(IReadOnlyDictionary<string, string[]> errors)
+    : GreetingException("greeting.invalid", "The greeting is invalid.")
 {
-    public string Field { get; } = field;
+    public InvalidGreetingException(string field, string error)
+        : this(new Dictionary<string, string[]> { [field] = [error] })
+    {
+    }
+
+    public IReadOnlyDictionary<string, string[]> Errors { get; } = errors;
 }
 
 public sealed class GreetingOwnershipException()

@@ -1,7 +1,7 @@
 using HelloWorld.CommandService.Domain;
 using Xunit;
 
-namespace HelloWorld.CommandService.UnitTests;
+namespace HelloWorld.CommandService.UnitTests.Domain;
 
 public sealed class LanguageTagTests
 {
@@ -24,6 +24,6 @@ public sealed class LanguageTagTests
     {
         var failure = Assert.Throws<InvalidGreetingException>(() => LanguageTag.Create(input));
 
-        Assert.Equal("language", failure.Field);
+        Assert.Equal(["language"], failure.Errors.Keys);
     }
 }

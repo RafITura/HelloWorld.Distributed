@@ -23,6 +23,15 @@ public sealed class DependencyRuleTests
     }
 
     [Fact]
+    public void Application_uses_only_approved_packages()
+    {
+        // Database, messaging and web packages belong in the outer layers.
+        string[] approved = ["FluentValidation.DependencyInjectionExtensions", "MediatR", "Microsoft.Extensions.Logging.Abstractions"];
+
+        Assert.Empty(Find("CommandService.Application").PackageReferences.Except(approved));
+    }
+
+    [Fact]
     public void Infrastructure_does_not_reference_api()
     {
         Assert.DoesNotContain("CommandService.Api", Find("CommandService.Infrastructure").ProjectReferences);

@@ -18,7 +18,7 @@ builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadReq
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGreetingRepository, InMemoryGreetingRepository>();
-builder.Services.AddScoped<GreetingService>();
+builder.Services.AddApplication();
 
 var app = builder.Build();
 

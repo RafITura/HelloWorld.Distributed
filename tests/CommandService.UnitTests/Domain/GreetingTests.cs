@@ -1,7 +1,7 @@
 using HelloWorld.CommandService.Domain;
 using Xunit;
 
-namespace HelloWorld.CommandService.UnitTests;
+namespace HelloWorld.CommandService.UnitTests.Domain;
 
 public sealed class GreetingTests
 {
