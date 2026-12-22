@@ -6,22 +6,31 @@ using Microsoft.Extensions.Logging;
 
 namespace HelloWorld.CommandService.Infrastructure;
 
-/// <summary>Deletes idempotency records after a day. Several instances can safely run this at once.</summary>
-public sealed partial class IdempotencyCleanup(IServiceScopeFactory scopes, TimeProvider timeProvider, ILogger<IdempotencyCleanup> logger)
+/// <summary>
+/// Deletes old idempotency records and published events. Unpublished events are never deleted, however
+/// old. Several instances can safely run this at once.
+/// </summary>
+public sealed partial class DatabaseCleanup(IServiceScopeFactory scopes, TimeProvider timeProvider, ILogger<DatabaseCleanup> logger)
     : BackgroundService
 {
-    private static readonly TimeSpan _retention = TimeSpan.FromHours(24);
+    // Small batches keep transactions and locks short.
+    private const int BatchSize = 1000;
+
+    private static readonly TimeSpan _idempotencyRetention = TimeSpan.FromHours(24);
+    private static readonly TimeSpan _outboxRetention = TimeSpan.FromDays(7);
     private static readonly TimeSpan _interval = TimeSpan.FromHours(1);
 
-    public async Task<int> DeleteExpiredAsync(CancellationToken cancellationToken)
+    public async Task RunAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<CommandDbContext>();
-        var cutoff = timeProvider.GetUtcNow() - _retention;
+        var now = timeProvider.GetUtcNow();
+        var idempotencyCutoff = now - _idempotencyRetention;
+        var outboxCutoff = now - _outboxRetention;
 
-        return await context.IdempotencyRecords
-            .Where(record => record.CreatedAtUtc < cutoff)
-            .ExecuteDeleteAsync(cancellationToken);
+        var records = await DeleteAsync(context.IdempotencyRecords.Where(record => record.CreatedAtUtc < idempotencyCutoff), cancellationToken);
+        var messages = await DeleteAsync(context.OutboxMessages.Where(message => message.PublishedAtUtc < outboxCutoff), cancellationToken);
+        LogDeleted(records, messages);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -32,7 +41,7 @@ public sealed partial class IdempotencyCleanup(IServiceScopeFactory scopes, Time
         {
             try
             {
-                LogDeleted(await DeleteExpiredAsync(stoppingToken));
+                await RunAsync(stoppingToken);
             }
             catch (Exception failure) when (failure is not OperationCanceledException)
             {
@@ -42,9 +51,25 @@ public sealed partial class IdempotencyCleanup(IServiceScopeFactory scopes, Time
         }
     }
 
-    [LoggerMessage(LogLevel.Information, "Deleted {Count} expired idempotency records")]
-    private partial void LogDeleted(int count);
+    private static async Task<int> DeleteAsync<T>(IQueryable<T> expired, CancellationToken cancellationToken)
+        where T : class
+    {
+        var total = 0;
+        int deleted;
 
-    [LoggerMessage(LogLevel.Warning, "Could not delete expired idempotency records")]
+        do
+        {
+            deleted = await expired.Take(BatchSize).ExecuteDeleteAsync(cancellationToken);
+            total += deleted;
+        }
+        while (deleted == BatchSize);
+
+        return total;
+    }
+
+    [LoggerMessage(LogLevel.Information, "Deleted {Records} idempotency records and {Messages} published events")]
+    private partial void LogDeleted(int records, int messages);
+
+    [LoggerMessage(LogLevel.Warning, "Database cleanup failed and will run again later")]
     private partial void LogFailed(Exception exception);
 }

@@ -17,8 +17,8 @@ public static class EventSerializer
     // Unknown fields are ignored, so producers can add optional ones. Missing or null required fields fail.
     private static readonly JsonSerializerOptions _options = new(JsonSerializerDefaults.Web) { RespectNullableAnnotations = true };
 
-    public static byte[] Serialize(IntegrationEvent integrationEvent) =>
-        JsonSerializer.SerializeToUtf8Bytes(integrationEvent, integrationEvent.GetType(), _options);
+    public static string Serialize(IntegrationEvent integrationEvent) =>
+        JsonSerializer.Serialize(integrationEvent, integrationEvent.GetType(), _options);
 
     /// <exception cref="InvalidEventException">The message is damaged.</exception>
     /// <exception cref="UnsupportedEventException">The type or version is unknown to this consumer.</exception>

@@ -4,8 +4,9 @@ using Testcontainers.PostgreSql;
 namespace HelloWorld.TestSupport;
 
 /// <summary>
-/// A new, empty PostgreSQL database. It runs in a container by default. Set GREETINGS_TEST_POSTGRES to
-/// an administrator connection string to use an existing server on a machine without a container engine.
+/// A new, empty PostgreSQL database. All databases in a test run share one container. Set
+/// GREETINGS_TEST_POSTGRES to an administrator connection string to use an existing server on a machine
+/// without a container engine.
 /// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
@@ -14,14 +15,15 @@ public sealed class TestDatabase : IAsyncDisposable
     // Keep this the same as deploy/compose.yaml.
     private const string Image = "postgres:17.12";
 
+    // Testcontainers removes the container when the test process ends.
+    private static readonly Lazy<Task<string>> _server = new(StartServerAsync);
+
     private readonly string _adminConnectionString;
     private readonly string _name = $"test_{Guid.NewGuid():N}";
-    private readonly PostgreSqlContainer? _container;
 
-    private TestDatabase(string adminConnectionString, PostgreSqlContainer? container)
+    private TestDatabase(string adminConnectionString)
     {
         _adminConnectionString = adminConnectionString;
-        _container = container;
         ConnectionString = new NpgsqlConnectionStringBuilder(adminConnectionString) { Database = _name }.ConnectionString;
     }
 
@@ -29,36 +31,33 @@ public sealed class TestDatabase : IAsyncDisposable
 
     public static async Task<TestDatabase> CreateAsync()
     {
-        PostgreSqlContainer? container = null;
-        var server = Environment.GetEnvironmentVariable(ServerVariable);
-
-        if (string.IsNullOrEmpty(server))
-        {
-            container = new PostgreSqlBuilder(Image).Build();
-            await container.StartAsync();
-            server = container.GetConnectionString();
-        }
-
-        var database = new TestDatabase(server, container);
-        await database.ExecuteAsAdminAsync($"CREATE DATABASE {database._name}");
+        var database = new TestDatabase(await _server.Value);
+        await ExecuteAsync(database._adminConnectionString, $"CREATE DATABASE {database._name}");
 
         return database;
     }
 
-    public async ValueTask DisposeAsync()
+    public Task ExecuteAsync(string sql) => ExecuteAsync(ConnectionString, sql);
+
+    public async ValueTask DisposeAsync() =>
+        await ExecuteAsync(_adminConnectionString, $"DROP DATABASE {_name} WITH (FORCE)");
+
+    private static async Task<string> StartServerAsync()
     {
-        if (_container is not null)
+        if (Environment.GetEnvironmentVariable(ServerVariable) is { Length: > 0 } existing)
         {
-            await _container.DisposeAsync();
-            return;
+            return existing;
         }
 
-        await ExecuteAsAdminAsync($"DROP DATABASE {_name} WITH (FORCE)");
+        var container = new PostgreSqlBuilder(Image).Build();
+        await container.StartAsync();
+
+        return container.GetConnectionString();
     }
 
-    private async Task ExecuteAsAdminAsync(string sql)
+    private static async Task ExecuteAsync(string connectionString, string sql)
     {
-        await using var connection = new NpgsqlConnection(_adminConnectionString);
+        await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync();

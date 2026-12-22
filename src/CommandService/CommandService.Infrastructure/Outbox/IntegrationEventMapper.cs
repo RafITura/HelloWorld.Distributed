@@ -2,7 +2,7 @@ using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Domain;
 using HelloWorld.Contracts;
 
-namespace HelloWorld.CommandService.Infrastructure;
+namespace HelloWorld.CommandService.Infrastructure.Outbox;
 
 /// <summary>Translates internal events to the public contract, so the domain can change without breaking consumers.</summary>
 internal static class IntegrationEventMapper

@@ -1,34 +1,35 @@
-using System.Diagnostics;
 using System.Text;
 using Confluent.Kafka;
-using HelloWorld.Contracts;
 
 namespace HelloWorld.Messaging;
 
+/// <param name="Key">Messages with the same key stay in order.</param>
+/// <param name="TraceParent">The W3C trace context of the request that caused the message.</param>
+public sealed record OutgoingMessage(string Key, string Value, string? TraceParent);
+
 public interface IEventPublisher
 {
-    /// <summary>Completes when Kafka has stored the event.</summary>
-    /// <exception cref="KafkaException">Kafka did not confirm the event. It may still have been stored.</exception>
-    Task PublishAsync(string topic, IntegrationEvent integrationEvent);
+    /// <summary>Completes when Kafka has stored the message.</summary>
+    /// <exception cref="KafkaException">Kafka did not confirm the message. It may still have been stored.</exception>
+    Task PublishAsync(string topic, OutgoingMessage message);
 }
 
 internal sealed class EventPublisher(IProducer<byte[]?, byte[]?> producer) : IEventPublisher
 {
-    public Task PublishAsync(string topic, IntegrationEvent integrationEvent)
+    public Task PublishAsync(string topic, OutgoingMessage message)
     {
-        var message = new Message<byte[]?, byte[]?>
-        {
-            // One key per greeting puts all its events in one partition, which keeps them in order.
-            Key = Encoding.UTF8.GetBytes(integrationEvent.AggregateId.ToString()),
-            Value = EventSerializer.Serialize(integrationEvent),
-            Headers = [],
-        };
+        var headers = new Headers();
 
-        if (Activity.Current?.Id is { } traceParent)
+        if (message.TraceParent is not null)
         {
-            message.Headers.Add("traceparent", Encoding.UTF8.GetBytes(traceParent));
+            headers.Add("traceparent", Encoding.UTF8.GetBytes(message.TraceParent));
         }
 
-        return producer.ProduceAsync(topic, message);
+        return producer.ProduceAsync(topic, new Message<byte[]?, byte[]?>
+        {
+            Key = Encoding.UTF8.GetBytes(message.Key),
+            Value = Encoding.UTF8.GetBytes(message.Value),
+            Headers = headers,
+        });
     }
 }
