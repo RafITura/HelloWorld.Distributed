@@ -1,6 +1,6 @@
 # ADR-0019: Read side and notifications
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
