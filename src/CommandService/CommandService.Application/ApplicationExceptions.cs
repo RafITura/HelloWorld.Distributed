@@ -7,3 +7,9 @@ public sealed class GreetingNotFoundException(Guid id)
 
 public sealed class DuplicateGreetingException()
     : GreetingException("greeting.duplicate", "You already have this message in this language.");
+
+public sealed class IdempotencyKeyReusedException()
+    : GreetingException("idempotency.key_reused", "This Idempotency-Key was already used for a different greeting.");
+
+/// <summary>Signals a lost race for a key. The handler resolves it, so callers never see it.</summary>
+public sealed class DuplicateIdempotencyKeyException : Exception;

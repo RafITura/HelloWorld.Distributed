@@ -1,24 +1,58 @@
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using HelloWorld.CommandService.Infrastructure;
+using HelloWorld.CommandService.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Xunit;
 
-namespace HelloWorld.CommandService.ApiTests;
+[assembly: AssemblyFixture(typeof(HelloWorld.CommandService.IntegrationTests.CommandApiFactory))]
 
-/// <summary>Runs the real pipeline, including token validation, with a signing key created for the run.</summary>
-public sealed class CommandApiFactory : WebApplicationFactory<Program>
+namespace HelloWorld.CommandService.IntegrationTests;
+
+/// <summary>
+/// Runs the real service against real PostgreSQL. One instance serves all tests, which stay independent
+/// because each signs in as a new user.
+/// </summary>
+public sealed class CommandApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string Issuer = "tests";
     private const string Audience = "greetings-api";
 
     private readonly byte[] _signingKey = RandomNumberGenerator.GetBytes(32);
+    private TestDatabase? _database;
+
+    public async ValueTask InitializeAsync()
+    {
+        _database = await TestDatabase.CreateAsync();
+        await Services.MigrateDatabaseAsync();
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_database is not null)
+        {
+            await _database.DisposeAsync();
+        }
+    }
+
+    public async Task<T> QueryAsync<T>(Func<CommandDbContext, Task<T>> query)
+    {
+        await using var scope = Services.CreateAsyncScope();
+
+        return await query(scope.ServiceProvider.GetRequiredService<CommandDbContext>());
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Not Development, so a developer's user secrets cannot affect the tests.
         builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:CommandDb", _database?.ConnectionString);
         builder.UseSetting("Authentication:Schemes:Bearer:ValidIssuer", Issuer);
         builder.UseSetting("Authentication:Schemes:Bearer:ValidAudiences:0", Audience);
         builder.UseSetting("Authentication:Schemes:Bearer:SigningKeys:0:Issuer", Issuer);

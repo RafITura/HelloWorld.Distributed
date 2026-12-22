@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.Json;
 using Xunit;
 
-namespace HelloWorld.CommandService.ApiTests;
+namespace HelloWorld.CommandService.IntegrationTests.Api;
 
-public sealed class GreetingEndpointTests(CommandApiFactory factory) : IClassFixture<CommandApiFactory>
+public sealed class GreetingEndpointTests(CommandApiFactory factory)
 {
     private readonly HttpClient _client = factory.CreateUserClient();
 

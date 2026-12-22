@@ -15,12 +15,12 @@ internal sealed class UpdateGreetingValidator : AbstractValidator<UpdateGreeting
     }
 }
 
-internal sealed class UpdateGreetingHandler(IGreetingRepository repository, TimeProvider timeProvider)
+internal sealed class UpdateGreetingHandler(IGreetingRepository greetings, IUnitOfWork unitOfWork, TimeProvider timeProvider)
     : IRequestHandler<UpdateGreetingCommand, GreetingDetails>
 {
     public async Task<GreetingDetails> Handle(UpdateGreetingCommand command, CancellationToken cancellationToken)
     {
-        var greeting = await repository.FindAsync(command.Id, cancellationToken)
+        var greeting = await greetings.FindAsync(command.Id, cancellationToken)
             ?? throw new GreetingNotFoundException(command.Id);
 
         greeting.Edit(
@@ -28,9 +28,9 @@ internal sealed class UpdateGreetingHandler(IGreetingRepository repository, Time
             command.ExpectedVersion,
             GreetingMessage.Create(command.Message),
             LanguageTag.Create(command.Language),
-            timeProvider.GetUtcNow());
+            timeProvider.GetStorableUtcNow());
 
-        await repository.UpdateAsync(greeting, command.ExpectedVersion, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return GreetingDetails.From(greeting);
     }

@@ -26,6 +26,7 @@ internal sealed class GreetingExceptionHandler(IProblemDetailsService problemDet
             GreetingNotFoundException => StatusCodes.Status404NotFound,
             DuplicateGreetingException => StatusCodes.Status409Conflict,
             GreetingVersionConflictException => StatusCodes.Status412PreconditionFailed,
+            IdempotencyKeyReusedException => StatusCodes.Status422UnprocessableEntity,
             _ => StatusCodes.Status500InternalServerError,
         };
         problem.Extensions["code"] = failure.Code;

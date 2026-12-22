@@ -1,9 +1,9 @@
 using System.Net;
 using Xunit;
 
-namespace HelloWorld.CommandService.ApiTests;
+namespace HelloWorld.CommandService.IntegrationTests.Api;
 
-public sealed class SecurityTests(CommandApiFactory factory) : IClassFixture<CommandApiFactory>
+public sealed class SecurityTests(CommandApiFactory factory)
 {
     [Fact]
     public async Task Requests_without_a_trusted_token_are_unauthorized()
@@ -19,10 +19,12 @@ public sealed class SecurityTests(CommandApiFactory factory) : IClassFixture<Com
     public async Task Writing_requires_the_write_scope(string scope, HttpStatusCode expected) =>
         Assert.Equal(expected, (await factory.CreateUserClient(scope).PostGreetingAsync()).StatusCode);
 
-    [Fact]
-    public async Task Liveness_needs_no_token()
+    [Theory]
+    [InlineData("/health/live")]
+    [InlineData("/health/ready")]
+    public async Task Health_checks_need_no_token(string path)
     {
-        var response = await factory.CreateClient().GetAsync("/health/live", TestContext.Current.CancellationToken);
+        var response = await factory.CreateClient().GetAsync(path, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

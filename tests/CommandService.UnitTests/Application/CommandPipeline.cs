@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace HelloWorld.CommandService.UnitTests.Application;
 
 /// <summary>Sends commands through the real registrations, replacing only storage and logging.</summary>
-internal sealed class CommandPipeline : IGreetingRepository, ILoggerProvider, ILogger, IDisposable
+internal sealed class CommandPipeline : IGreetingRepository, IIdempotencyStore, IUnitOfWork, ILoggerProvider, ILogger, IDisposable
 {
     private readonly ServiceProvider _services;
 
@@ -17,6 +17,8 @@ internal sealed class CommandPipeline : IGreetingRepository, ILoggerProvider, IL
             .AddLogging(logging => logging.AddProvider(this))
             .AddSingleton(TimeProvider.System)
             .AddSingleton<IGreetingRepository>(this)
+            .AddSingleton<IIdempotencyStore>(this)
+            .AddSingleton<IUnitOfWork>(this)
             .AddApplication()
             .BuildServiceProvider(validateScopes: true);
     }
@@ -43,25 +45,24 @@ internal sealed class CommandPipeline : IGreetingRepository, ILoggerProvider, IL
 
     public Task<Greeting?> FindAsync(Guid id, CancellationToken cancellationToken)
     {
-        RecordStorageCall();
-        return Task.FromResult(Stored?.Id == id ? Stored.Copy() : null);
+        StorageCalls++;
+        return Task.FromResult(Stored?.Id == id ? Stored : null);
     }
 
-    public Task AddAsync(Greeting greeting, CancellationToken cancellationToken)
-    {
-        RecordStorageCall();
-        Stored = greeting;
-        return Task.CompletedTask;
-    }
+    public void Add(Greeting greeting) => Stored = greeting;
 
-    public Task UpdateAsync(Greeting greeting, int expectedVersion, CancellationToken cancellationToken) =>
-        AddAsync(greeting, cancellationToken);
+    public void Remove(Greeting greeting) => Stored = null;
 
-    public Task DeleteAsync(Guid id, int expectedVersion, CancellationToken cancellationToken)
+    // Idempotency depends on the database, so it is covered by integration tests.
+    public Task<IdempotencyRecord?> FindAsync(string ownerId, string key, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public void Add(IdempotencyRecord record) => throw new NotSupportedException();
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        RecordStorageCall();
-        Stored = null;
-        return Task.CompletedTask;
+        StorageCalls++;
+        return StorageFailure is null ? Task.CompletedTask : Task.FromException(StorageFailure);
     }
 
     public ILogger CreateLogger(string categoryName) => this;
@@ -75,14 +76,4 @@ internal sealed class CommandPipeline : IGreetingRepository, ILoggerProvider, IL
         LogMessages.Add(formatter(state, exception));
 
     public void Dispose() => _services.Dispose();
-
-    private void RecordStorageCall()
-    {
-        StorageCalls++;
-
-        if (StorageFailure is not null)
-        {
-            throw StorageFailure;
-        }
-    }
 }
