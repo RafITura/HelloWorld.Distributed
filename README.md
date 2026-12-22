@@ -8,8 +8,8 @@ techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) say
 
 ## Status
 
-In progress. The Command Service stores greetings in PostgreSQL and publishes events to Kafka. Events can
-still be lost when Kafka is down; the transactional outbox fixes that next.
+In progress. The Command Service stores greetings in PostgreSQL and publishes events to Kafka
+through a transactional outbox, so no event is lost when Kafka is down. The read side comes next.
 
 ## Run it
 
@@ -66,3 +66,4 @@ On Windows, clone to a short path such as `C:\src`. Long paths stop the test pro
 - [Solution structure](docs/architecture/solution-structure.md)
 - [Architecture decisions](docs/adr/README.md)
 - [Technology baseline](docs/technology-baseline.md)
+- [Outbox runbook](docs/operations/outbox.md)
