@@ -1,6 +1,6 @@
 # ADR-0014: Command handlers and pipeline behaviours
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 
 ## Context
