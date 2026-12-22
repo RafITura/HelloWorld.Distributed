@@ -5,7 +5,7 @@ namespace HelloWorld.CommandService.IntegrationTests;
 
 /// <summary>
 /// A new, empty PostgreSQL database. It runs in a container by default. Set GREETINGS_TEST_POSTGRES to
-/// an administrator connection string to use an existing server on a machine without Docker.
+/// an administrator connection string to use an existing server on a machine without a container engine.
 /// </summary>
 internal sealed class TestDatabase : IAsyncDisposable
 {
