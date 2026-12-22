@@ -42,3 +42,6 @@ dotnet_diagnostic.CA1707.severity = none
 
 [**/Migrations/*.cs]
 generated_code = true
+
+[*.sh]
+end_of_line = lf
