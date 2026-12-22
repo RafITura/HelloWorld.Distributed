@@ -10,14 +10,15 @@ techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) say
 
 In progress. The Command Service stores greetings in PostgreSQL and publishes events to Kafka
 through a transactional outbox, so no event is lost when Kafka is down. A projector builds a separate
-read model for the Query API, and the Notification Service reacts to the same events. The gateway comes next.
+read model for the Query API, and the Notification Service reacts to the same events. Clients log in with
+Keycloak and reach everything through the API Gateway. Full end-to-end tests come next.
 
 ## Run it
 
 Requires the .NET 10 SDK and [Rancher Desktop](https://rancherdesktop.io) with the **dockerd (moby)** engine. Kubernetes is
 not needed and can be switched off. Any other Docker-compatible engine also works.
 
-Start PostgreSQL and Kafka:
+Start PostgreSQL, Kafka and Keycloak:
 
 ```shell
 docker compose -f deploy/compose.yaml up --detach --wait
@@ -55,29 +56,31 @@ dotnet run --project src/ReadSide/ReadSide.QueryApi
 dotnet run --project src/NotificationService
 ```
 
-Create a development token, which is signed with a key stored only on your machine. It works for both APIs:
-
 ```shell
-dotnet user-jwts create --project src/CommandService/CommandService.Api --name alice --audience greetings-api --scope "greetings:write greetings:read" --output token
+dotnet run --project src/Gateway
 ```
 
-Create a greeting, replacing `<token>`:
+Log in as `alice` or `bob` and copy the `access_token`, which lasts 15 minutes. The password is only for
+this local setup:
 
 ```shell
-curl -i http://localhost:5101/api/v1/greetings -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"message":"Hello","language":"en-GB"}'
+curl http://127.0.0.1:8085/realms/helloworld/protocol/openid-connect/token -d grant_type=password -d client_id=greetings-local -d username=alice -d password=local-dev-only -d "scope=greetings:read greetings:write"
 ```
 
-Read it back from the other side. It usually appears within a second:
+Create a greeting through the gateway, replacing `<token>`:
 
 ```shell
-curl -i http://localhost:5102/api/v1/greetings -H "Authorization: Bearer <token>"
+curl -i http://localhost:5100/api/v1/greetings -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"message":"Hello","language":"en-GB"}'
+```
+
+Read it back. It usually appears within a second:
+
+```shell
+curl -i http://localhost:5100/api/v1/greetings -H "Authorization: Bearer <token>"
 ```
 
 The OpenAPI documents are at `/openapi/v1.json` on ports 5101 and 5102. Browse topics and events in Kafka UI at
-`http://localhost:8088`.
-
-Do not commit `appsettings.Development.json` after `dotnet user-jwts remove` or `clear`. Those commands
-delete the token settings from it.
+`http://localhost:8088`, and manage users in Keycloak at `http://127.0.0.1:8085` as `admin` with the same password.
 
 ## Test it
 

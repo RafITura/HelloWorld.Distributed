@@ -27,6 +27,7 @@ tests/
   ReadSide.IntegrationTests/          Phase 9   Projection, queries, paging
   NotificationService.IntegrationTests/ Phase 9 Duplicates, old events, outages
   Contracts.Tests/                    Phase 7   Event compatibility
+  Gateway.IntegrationTests/           Phase 10  Routing, limits, retries, circuit breaker
   Messaging.IntegrationTests/         Phase 7   Consumer failures, restarts, ordering
   TestSupport/                        Phase 7   PostgreSQL and Kafka containers for tests
   EndToEnd.Tests/                     Phase 11
