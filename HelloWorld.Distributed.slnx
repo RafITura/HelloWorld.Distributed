@@ -7,5 +7,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/CommandService.ApiTests/CommandService.ApiTests.csproj" />
+    <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
   </Folder>
 </Solution>
