@@ -44,4 +44,5 @@ dotnet_diagnostic.CA1707.severity = none
 generated_code = true
 
 [*.sh]
+indent_size = 2
 end_of_line = lf
