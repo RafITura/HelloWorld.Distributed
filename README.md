@@ -8,12 +8,19 @@ techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) say
 
 ## Status
 
-In progress. The Command Service API works with temporary in-memory storage. PostgreSQL, Kafka and the
-other services come next.
+In progress. The Command Service API works with PostgreSQL. Kafka and the other services come next.
 
 ## Run it
 
-Requires the .NET 10 SDK.
+Requires the .NET 10 SDK and Docker. Start PostgreSQL, create the tables, then start the service:
+
+```shell
+docker compose -f deploy/compose.yaml up --detach --wait
+```
+
+```shell
+dotnet run --project src/CommandService/CommandService.Api -- migrate
+```
 
 ```shell
 dotnet run --project src/CommandService/CommandService.Api
@@ -38,6 +45,10 @@ The OpenAPI document is at `http://localhost:5101/openapi/v1.json`.
 ```shell
 dotnet test
 ```
+
+Integration tests start their own PostgreSQL in Docker. To use an existing server instead, set
+`GREETINGS_TEST_POSTGRES` to an administrator connection string. Each run creates and drops its own
+database.
 
 On Windows, clone to a short path such as `C:\src`. Long paths stop the test programs from starting.
 

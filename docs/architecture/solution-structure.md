@@ -23,8 +23,7 @@ src/
 tests/
   Architecture.Tests/                 Phase 3   Dependency rules
   CommandService.UnitTests/           Phase 4   Domain rules, command pipeline
-  CommandService.ApiTests/            Phase 4   HTTP behaviour, security, races
-  CommandService.IntegrationTests/    Phase 6
+  CommandService.IntegrationTests/    Phase 4   HTTP, security, races, database
   (other services follow the same pattern)
   EndToEnd.Tests/                     Phase 11
 deploy/                               Phase 6   Compose files and configuration
