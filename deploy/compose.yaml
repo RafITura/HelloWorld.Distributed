@@ -89,6 +89,29 @@ services:
       postgres-databases:
         condition: service_completed_successfully
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    # Development mode: plain HTTP and a throwaway database. The realm is imported on every new
+    # container, so users keep the IDs from the file.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # Tokens name this address as their issuer, and services accept no other.
+      KC_HOSTNAME: http://127.0.0.1:8085
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-dev-only
+    ports:
+      - "127.0.0.1:8085:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl, but bash can open a connection itself.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == *200* ]]"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
 volumes:
   kafka-data:
   postgres-data:

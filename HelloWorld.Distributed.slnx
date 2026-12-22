@@ -5,6 +5,9 @@
     <Project Path="src/CommandService/CommandService.Domain/CommandService.Domain.csproj" />
     <Project Path="src/CommandService/CommandService.Infrastructure/CommandService.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/Gateway.csproj" />
+  </Folder>
   <Folder Name="/src/NotificationService/">
     <Project Path="src/NotificationService/NotificationService.csproj" />
   </Folder>
@@ -23,6 +26,7 @@
     <Project Path="tests/CommandService.IntegrationTests/CommandService.IntegrationTests.csproj" />
     <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
     <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
+    <Project Path="tests/Gateway.IntegrationTests/Gateway.IntegrationTests.csproj" />
     <Project Path="tests/Messaging.IntegrationTests/Messaging.IntegrationTests.csproj" />
     <Project Path="tests/NotificationService.IntegrationTests/NotificationService.IntegrationTests.csproj" />
     <Project Path="tests/ReadSide.IntegrationTests/ReadSide.IntegrationTests.csproj" />

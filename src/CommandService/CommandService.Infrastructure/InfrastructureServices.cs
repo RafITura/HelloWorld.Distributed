@@ -14,8 +14,9 @@ public static class InfrastructureServices
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, string kafkaServers)
     {
-        // The defaults of 15 and 30 seconds would keep users waiting and requests piling up.
-        var requestConnection = new NpgsqlConnectionStringBuilder(connectionString) { Timeout = 3, CommandTimeout = 5 };
+        // The defaults of 15 and 30 seconds would keep users waiting. Three attempts to connect must also
+        // finish before the gateway gives up after ten seconds, or users never see the clearer 503.
+        var requestConnection = new NpgsqlConnectionStringBuilder(connectionString) { Timeout = 2, CommandTimeout = 5 };
 
         services.AddDbContext<CommandDbContext>(options => options
             .UseNpgsql(requestConnection.ConnectionString, npgsql => npgsql.ExecutionStrategy(dependencies => new UnsavedOnlyRetryStrategy(dependencies)))

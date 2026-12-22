@@ -20,7 +20,12 @@ public static class TokenSecurity
     {
         // Issuer, audience and keys come from the Authentication:Schemes:Bearer configuration section.
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options => options.MapInboundClaims = false);
+            .AddJwtBearer(options =>
+            {
+                options.MapInboundClaims = false;
+                options.BackchannelTimeout = TimeSpan.FromSeconds(5);
+                options.Events = new JwtBearerEvents { OnChallenge = LoginServerOutage.AnswerUnavailableAsync };
+            });
 
         // The fallback policy secures any endpoint that forgets to declare one.
         var authorization = services.AddAuthorizationBuilder()
