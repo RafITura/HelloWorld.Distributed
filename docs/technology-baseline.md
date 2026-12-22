@@ -6,6 +6,7 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | Purpose | Package | Version |
 |---|---|---|
 | CQRS dispatch | MediatR | 12.5.0 |
+| Logging interface | Microsoft.Extensions.Logging.Abstractions | 10.0.16 |
 | Validation | FluentValidation.DependencyInjectionExtensions | 12.2.0 |
 | Kafka client | Confluent.Kafka | 2.16.0 |
 | ORM | Microsoft.EntityFrameworkCore, .Design | 10.0.16 |
@@ -23,6 +24,7 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | Database tracing | Npgsql.OpenTelemetry | 10.0.4 |
 | Tests | xunit.v3.mtp-off | 4.0.4 |
 | Tests | xunit.runner.visualstudio | 4.0.2 |
+| Tests | Microsoft.Extensions.Logging | 10.0.16 |
 | Tests | Microsoft.NET.Test.Sdk | 18.13.0 |
 | Tests | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 |
 | Tests | Testcontainers.PostgreSql, Testcontainers.Kafka | 4.17.0 |

@@ -1,7 +1,7 @@
 using HelloWorld.CommandService.Domain;
 using Xunit;
 
-namespace HelloWorld.CommandService.UnitTests;
+namespace HelloWorld.CommandService.UnitTests.Domain;
 
 public sealed class GreetingMessageTests
 {
@@ -19,7 +19,7 @@ public sealed class GreetingMessageTests
     {
         var failure = Assert.Throws<InvalidGreetingException>(() => GreetingMessage.Create(input));
 
-        Assert.Equal("message", failure.Field);
+        Assert.Equal(["message"], failure.Errors.Keys);
     }
 
     [Fact]

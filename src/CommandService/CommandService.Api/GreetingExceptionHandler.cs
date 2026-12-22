@@ -16,7 +16,7 @@ internal sealed class GreetingExceptionHandler(IProblemDetailsService problemDet
         }
 
         ProblemDetails problem = failure is InvalidGreetingException invalid
-            ? new HttpValidationProblemDetails(new Dictionary<string, string[]> { [invalid.Field] = [invalid.Message] })
+            ? new HttpValidationProblemDetails(invalid.Errors.ToDictionary())
             : new ProblemDetails { Detail = failure.Message };
 
         problem.Status = failure switch

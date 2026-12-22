@@ -34,6 +34,15 @@ public sealed class GreetingEndpointTests(CommandApiFactory factory) : IClassFix
         Assert.True(problem.GetProperty("errors").TryGetProperty(field, out _));
     }
 
+    [Fact]
+    public async Task Create_reports_all_invalid_fields_together()
+    {
+        var response = await _client.PostGreetingAsync("", "english");
+        var errors = (await response.ReadAsync<JsonElement>()).GetProperty("errors");
+
+        Assert.Equal(["language", "message"], errors.EnumerateObject().Select(error => error.Name).Order());
+    }
+
     [Theory]
     [InlineData("{ not json")]
     [InlineData("null")]
