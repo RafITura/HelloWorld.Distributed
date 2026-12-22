@@ -39,3 +39,6 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 [tests/**.cs]
 # Test names use underscores so they read as sentences.
 dotnet_diagnostic.CA1707.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
