@@ -5,6 +5,9 @@
     <Project Path="src/CommandService/CommandService.Domain/CommandService.Domain.csproj" />
     <Project Path="src/CommandService/CommandService.Infrastructure/CommandService.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/NotificationService/">
+    <Project Path="src/NotificationService/NotificationService.csproj" />
+  </Folder>
   <Folder Name="/src/ReadSide/">
     <Project Path="src/ReadSide/ReadSide.Persistence/ReadSide.Persistence.csproj" />
     <Project Path="src/ReadSide/ReadSide.Projector/ReadSide.Projector.csproj" />
@@ -21,6 +24,7 @@
     <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
     <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
     <Project Path="tests/Messaging.IntegrationTests/Messaging.IntegrationTests.csproj" />
+    <Project Path="tests/NotificationService.IntegrationTests/NotificationService.IntegrationTests.csproj" />
     <Project Path="tests/ReadSide.IntegrationTests/ReadSide.IntegrationTests.csproj" />
     <Project Path="tests/TestSupport/TestSupport.csproj" />
   </Folder>
