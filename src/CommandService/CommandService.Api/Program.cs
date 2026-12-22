@@ -1,7 +1,7 @@
 using HelloWorld.CommandService.Api;
 using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Infrastructure;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using HelloWorld.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,10 +21,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IRequestContext, HttpRequestContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(
-    builder.Configuration.GetConnectionString("CommandDb")
-    ?? throw new InvalidOperationException("The connection string 'CommandDb' is missing."),
-    builder.Configuration["Kafka:BootstrapServers"]
-    ?? throw new InvalidOperationException("The setting 'Kafka:BootstrapServers' is missing."));
+    builder.Configuration.GetRequired("ConnectionStrings:CommandDb"),
+    builder.Configuration.GetRequired("Kafka:BootstrapServers"));
 
 var app = builder.Build();
 
@@ -43,9 +41,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGreetingEndpoints();
-// Live means the process responds. Restarting it would not fix a database, so only readiness checks that.
-app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(InfrastructureServices.ReadyTag) }).AllowAnonymous();
+app.MapHealthEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

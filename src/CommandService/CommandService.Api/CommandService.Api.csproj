@@ -1,10 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <UserSecretsId>helloworld-distributed-command-api</UserSecretsId>
+    <UserSecretsId>helloworld-distributed</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
@@ -12,5 +11,6 @@
   <ItemGroup>
     <ProjectReference Include="..\CommandService.Application\CommandService.Application.csproj" />
     <ProjectReference Include="..\CommandService.Infrastructure\CommandService.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Shared\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

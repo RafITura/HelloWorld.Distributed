@@ -1,5 +1,7 @@
+using System.Text;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
+using HelloWorld.Contracts;
 using Testcontainers.Kafka;
 
 namespace HelloWorld.TestSupport;
@@ -33,6 +35,21 @@ public sealed class TestKafka : IAsyncDisposable
     {
         using var admin = new AdminClientBuilder(new AdminClientConfig { BootstrapServers = BootstrapServers }).Build();
         await admin.CreateTopicsAsync(names.Select(name => new TopicSpecification { Name = name, NumPartitions = partitions, ReplicationFactor = 1 }));
+    }
+
+    /// <summary>Sends events as the outbox publisher does: in order, with the greeting as the key.</summary>
+    public async Task SendAsync(string topic, params IntegrationEvent[] events)
+    {
+        using var producer = new ProducerBuilder<string, byte[]>(new ProducerConfig { BootstrapServers = BootstrapServers }).Build();
+
+        foreach (var integrationEvent in events)
+        {
+            await producer.ProduceAsync(topic, new Message<string, byte[]>
+            {
+                Key = integrationEvent.AggregateId.ToString(),
+                Value = Encoding.UTF8.GetBytes(EventSerializer.Serialize(integrationEvent)),
+            });
+        }
     }
 
     /// <summary>Reads everything currently in a topic, in order within each partition.</summary>

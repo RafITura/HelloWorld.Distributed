@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using HelloWorld.CommandService.Application;
 using HelloWorld.CommandService.Application.Commands;
+using HelloWorld.ServiceDefaults;
 using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,7 @@ internal static class GreetingEndpoints
     {
         var group = routes.MapGroup(BasePath)
             .WithTags("Greetings")
-            .RequireAuthorization(Authorization.WritePolicy)
+            .RequireAuthorization(Scopes.Write)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
