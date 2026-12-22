@@ -1,0 +1,13 @@
+{
+  "eventId": "0199d3a4-0000-7000-8000-000000000003",
+  "eventType": "greeting.deleted",
+  "eventVersion": 1,
+  "aggregateId": "0199d3a4-1111-7000-8000-000000000001",
+  "aggregateVersion": 3,
+  "occurredAtUtc": "2026-01-03T12:00:00+00:00",
+  "correlationId": "correlation-3",
+  "causationId": "request-3",
+  "payload": {
+    "ownerId": "alice"
+  }
+}

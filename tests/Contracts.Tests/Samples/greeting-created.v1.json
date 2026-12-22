@@ -1,0 +1,17 @@
+{
+  "eventId": "0199d3a4-0000-7000-8000-000000000001",
+  "eventType": "greeting.created",
+  "eventVersion": 1,
+  "aggregateId": "0199d3a4-1111-7000-8000-000000000001",
+  "aggregateVersion": 1,
+  "occurredAtUtc": "2026-01-01T12:00:00+00:00",
+  "correlationId": "correlation-1",
+  "causationId": "request-1",
+  "payload": {
+    "ownerId": "alice",
+    "message": "Hello 👋",
+    "language": "en-GB",
+    "createdAtUtc": "2026-01-01T12:00:00+00:00",
+    "updatedAtUtc": "2026-01-01T12:00:00+00:00"
+  }
+}

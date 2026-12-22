@@ -25,6 +25,7 @@ tests/
   CommandService.UnitTests/           Phase 4   Domain rules, command pipeline
   CommandService.IntegrationTests/    Phase 4   HTTP, security, races, database
   (other services follow the same pattern)
+  Contracts.Tests/                    Phase 7   Event compatibility
   EndToEnd.Tests/                     Phase 11
 deploy/                               Phase 6   Compose files and configuration
 docs/

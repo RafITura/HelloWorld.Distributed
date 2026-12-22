@@ -5,9 +5,13 @@
     <Project Path="src/CommandService/CommandService.Domain/CommandService.Domain.csproj" />
     <Project Path="src/CommandService/CommandService.Infrastructure/CommandService.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Contracts/Contracts.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
     <Project Path="tests/CommandService.IntegrationTests/CommandService.IntegrationTests.csproj" />
     <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
+    <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
   </Folder>
 </Solution>
