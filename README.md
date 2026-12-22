@@ -1,0 +1,49 @@
+# HelloWorld.Distributed
+
+A Hello World with the engineering of a distributed system: CQRS, Kafka, a transactional outbox and
+failure recovery, built around a deliberately trivial domain.
+
+**In production, this should be one service with one database.** It is distributed to demonstrate the
+techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) says so plainly.
+
+## Status
+
+In progress. The Command Service API works with temporary in-memory storage. PostgreSQL, Kafka and the
+other services come next.
+
+## Run it
+
+Requires the .NET 10 SDK.
+
+```shell
+dotnet run --project src/CommandService/CommandService.Api
+```
+
+Create a development token, which is signed with a key stored only on your machine:
+
+```shell
+dotnet user-jwts create --project src/CommandService/CommandService.Api --name alice --audience greetings-api --scope greetings:write --output token
+```
+
+Create a greeting, replacing `<token>`:
+
+```shell
+curl -i http://localhost:5101/api/v1/greetings -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"message":"Hello","language":"en-GB"}'
+```
+
+The OpenAPI document is at `http://localhost:5101/openapi/v1.json`.
+
+## Test it
+
+```shell
+dotnet test
+```
+
+On Windows, clone to a short path such as `C:\src`. Long paths stop the test programs from starting.
+
+## Documentation
+
+- [Architecture overview](docs/architecture/overview.md)
+- [Solution structure](docs/architecture/solution-structure.md)
+- [Architecture decisions](docs/adr/README.md)
+- [Technology baseline](docs/technology-baseline.md)
