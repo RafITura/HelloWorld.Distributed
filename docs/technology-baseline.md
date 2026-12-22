@@ -45,7 +45,7 @@ PostgreSQL uses `postgres:17.12`. Each image is pinned to an exact version, neve
 ## Development machine
 
 - .NET 10 SDK and Git.
-- Docker with Compose, from Phase 6 onwards.
+- Rancher Desktop with the dockerd (moby) engine, from Phase 6 onwards. See [ADR-0016](adr/0016-rancher-desktop.md).
 
 ## Source of truth
 

@@ -19,3 +19,4 @@ Each record explains one significant decision, its alternatives and its costs. A
 | [0013](0013-http-api-conventions.md) | HTTP API conventions and error model |
 | [0014](0014-command-pipeline.md) | Command handlers and pipeline behaviours |
 | [0015](0015-persistence-and-transactions.md) | Persistence, transactions and idempotent creates |
+| [0016](0016-rancher-desktop.md) | Rancher Desktop for local containers |

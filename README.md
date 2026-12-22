@@ -12,7 +12,10 @@ In progress. The Command Service API works with PostgreSQL. Kafka and the other 
 
 ## Run it
 
-Requires the .NET 10 SDK and Docker. Start PostgreSQL, create the tables, then start the service:
+Requires the .NET 10 SDK and [Rancher Desktop](https://rancherdesktop.io) with the **dockerd (moby)** engine. Kubernetes is
+not needed and can be switched off. Any other Docker-compatible engine also works.
+
+Start PostgreSQL, create the tables, then start the service:
 
 ```shell
 docker compose -f deploy/compose.yaml up --detach --wait
@@ -46,7 +49,7 @@ The OpenAPI document is at `http://localhost:5101/openapi/v1.json`.
 dotnet test
 ```
 
-Integration tests start their own PostgreSQL in Docker. To use an existing server instead, set
+Integration tests start their own PostgreSQL container. To use an existing server instead, set
 `GREETINGS_TEST_POSTGRES` to an administrator connection string. Each run creates and drops its own
 database.
 
