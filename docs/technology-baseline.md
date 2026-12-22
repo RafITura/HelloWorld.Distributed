@@ -26,6 +26,7 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | Database tracing | Npgsql.OpenTelemetry | 10.0.4 |
 | Tests | xunit.v3.mtp-off | 4.0.4 |
 | Tests | xunit.runner.visualstudio | 4.0.2 |
+| Tests | Microsoft.Extensions.Hosting | 10.0.16 |
 | Tests | Microsoft.Extensions.Logging | 10.0.16 |
 | Tests | Microsoft.NET.Test.Sdk | 18.13.0 |
 | Tests | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 |
@@ -40,7 +41,7 @@ service advisory, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-
 ## Container images
 
 PostgreSQL, Apache Kafka, Kafka UI, Keycloak, OpenTelemetry Collector, Tempo, Prometheus and Grafana.
-PostgreSQL uses `postgres:17.12`. Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
+In use: `postgres:17.12`, `apache/kafka:4.3.2` and `kafbat/kafka-ui:v1.5.1`. Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
 
 ## Development machine
 

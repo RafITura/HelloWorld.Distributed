@@ -8,14 +8,15 @@ techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) say
 
 ## Status
 
-In progress. The Command Service API works with PostgreSQL. Kafka and the other services come next.
+In progress. The Command Service stores greetings in PostgreSQL and publishes events to Kafka. Events can
+still be lost when Kafka is down; the transactional outbox fixes that next.
 
 ## Run it
 
 Requires the .NET 10 SDK and [Rancher Desktop](https://rancherdesktop.io) with the **dockerd (moby)** engine. Kubernetes is
 not needed and can be switched off. Any other Docker-compatible engine also works.
 
-Start PostgreSQL, create the tables, then start the service:
+Start PostgreSQL and Kafka, create the tables, then start the service:
 
 ```shell
 docker compose -f deploy/compose.yaml up --detach --wait
@@ -41,7 +42,11 @@ Create a greeting, replacing `<token>`:
 curl -i http://localhost:5101/api/v1/greetings -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"message":"Hello","language":"en-GB"}'
 ```
 
-The OpenAPI document is at `http://localhost:5101/openapi/v1.json`.
+The OpenAPI document is at `http://localhost:5101/openapi/v1.json`. Browse topics and events in Kafka UI at
+`http://localhost:8088`.
+
+Do not commit `appsettings.Development.json` after `dotnet user-jwts remove` or `clear`. Those commands
+delete the token settings from it.
 
 ## Test it
 
@@ -49,7 +54,7 @@ The OpenAPI document is at `http://localhost:5101/openapi/v1.json`.
 dotnet test
 ```
 
-Integration tests start their own PostgreSQL container. To use an existing server instead, set
+Integration tests start their own PostgreSQL and Kafka containers. To use an existing PostgreSQL instead, set
 `GREETINGS_TEST_POSTGRES` to an administrator connection string. Each run creates and drops its own
 database.
 
