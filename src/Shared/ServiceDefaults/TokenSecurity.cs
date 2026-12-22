@@ -1,13 +1,19 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace HelloWorld.CommandService.Api;
+namespace HelloWorld.ServiceDefaults;
 
-internal static class Authorization
+/// <summary>Scopes double as the names of the policies that require them.</summary>
+public static class Scopes
 {
-    public const string WritePolicy = "greetings:write";
+    public const string Read = "greetings:read";
+    public const string Write = "greetings:write";
+}
 
+public static class TokenSecurity
+{
     private const string SubjectClaim = "sub";
 
     public static IServiceCollection AddTokenSecurity(this IServiceCollection services)
@@ -17,18 +23,22 @@ internal static class Authorization
             .AddJwtBearer(options => options.MapInboundClaims = false);
 
         // The fallback policy secures any endpoint that forgets to declare one.
-        services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
-            .AddPolicy(WritePolicy, policy => policy
+        var authorization = services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+        foreach (var scope in new[] { Scopes.Read, Scopes.Write })
+        {
+            authorization.AddPolicy(scope, policy => policy
                 .RequireClaim(SubjectClaim)
-                .RequireAssertion(context => HasScope(context.User, WritePolicy)));
+                .RequireAssertion(context => HasScope(context.User, scope)));
+        }
 
         return services;
     }
 
     public static string GetActorId(this ClaimsPrincipal user) =>
         user.FindFirstValue(SubjectClaim)
-        ?? throw new InvalidOperationException("The write policy should have rejected a token without a subject.");
+        ?? throw new InvalidOperationException("The scope policy should have rejected a token without a subject.");
 
     // OAuth sends scopes as one space-separated claim. Some issuers send one claim per scope.
     private static bool HasScope(ClaimsPrincipal user, string scope) =>

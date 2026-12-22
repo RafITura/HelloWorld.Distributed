@@ -11,8 +11,6 @@ namespace HelloWorld.CommandService.Infrastructure;
 
 public static class InfrastructureServices
 {
-    public const string ReadyTag = "ready";
-
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, string kafkaServers)
     {
         services.AddDbContext<CommandDbContext>(options => options
@@ -33,7 +31,7 @@ public static class InfrastructureServices
         services.AddSingleton<DatabaseCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<DatabaseCleanup>());
 
-        services.AddHealthChecks().AddDbContextCheck<CommandDbContext>("command_db", tags: [ReadyTag]);
+        services.AddHealthChecks().AddDbContextCheck<CommandDbContext>("command_db");
 
         return services;
     }

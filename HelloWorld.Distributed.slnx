@@ -8,6 +8,7 @@
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/Contracts/Contracts.csproj" />
     <Project Path="src/Shared/Messaging/Messaging.csproj" />
+    <Project Path="src/Shared/ServiceDefaults/ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
