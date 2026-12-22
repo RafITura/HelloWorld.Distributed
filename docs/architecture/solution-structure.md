@@ -22,7 +22,8 @@ src/
     ServiceDefaults/                  Phase 12  Logging, telemetry, health
 tests/
   Architecture.Tests/                 Phase 3   Dependency rules
-  CommandService.UnitTests/           Phase 4
+  CommandService.UnitTests/           Phase 4   Domain rules
+  CommandService.ApiTests/            Phase 4   HTTP behaviour, security, races
   CommandService.IntegrationTests/    Phase 6
   (other services follow the same pattern)
   EndToEnd.Tests/                     Phase 11
