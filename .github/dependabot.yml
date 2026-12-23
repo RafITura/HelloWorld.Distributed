@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly }
+    # Most malicious releases are found within days. Security fixes do not wait.
+    cooldown: { default-days: 7 }
+    groups:
+      microsoft: { patterns: ["Microsoft.*", "dotnet-ef", "Npgsql*"] }
+      telemetry: { patterns: ["OpenTelemetry*", "Serilog*"] }
+      tests: { patterns: ["xunit*", "Testcontainers*"] }
+    # Reasons: docs/technology-baseline.md
+    ignore:
+      - { dependency-name: MediatR, versions: [">=13"] }
+      - { dependency-name: "Microsoft.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Npgsql*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: dotnet-ef, update-types: ["version-update:semver-major"] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      dotnet: { patterns: ["dotnet/*"] }
+    ignore:
+      - { dependency-name: "dotnet/*", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
+
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    ignore:
+      - { dependency-name: postgres, update-types: ["version-update:semver-major"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }

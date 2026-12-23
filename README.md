@@ -118,6 +118,12 @@ databases.
 
 On Windows, clone to a short path such as `C:\src`. Long paths stop the test programs from starting.
 
+Check the images for known vulnerabilities:
+
+```shell
+bash deploy/scan-images.sh
+```
+
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)

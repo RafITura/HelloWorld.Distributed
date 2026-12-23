@@ -3,6 +3,13 @@ name: helloworld-distributed
 # "up" starts what the services need. "--profile services up" also starts the services themselves, and
 # "--profile observability" adds monitoring.
 
+x-build: &build
+  context: ..
+  # Leads from a published image back to its code.
+  labels:
+    org.opencontainers.image.source: ${SOURCE_URL:-local}
+    org.opencontainers.image.revision: ${SOURCE_COMMIT:-local}
+
 x-service: &service
   profiles: [services]
   restart: on-failure
@@ -151,8 +158,10 @@ services:
 
   gateway:
     <<: *service
-    build: { context: .., args: { SERVICE: gateway } }
-    image: helloworld/gateway:local
+    build:
+      <<: *build
+      args: { SERVICE: gateway }
+    image: ${IMAGE_PREFIX:-helloworld}/gateway:${IMAGE_TAG:-local}
     environment:
       <<: [*telemetry, *login]
       ReverseProxy__Clusters__commands__Destinations__local__Address: http://command-service:8080
@@ -163,16 +172,20 @@ services:
 
   command-migration:
     <<: *migration
-    build: { context: .., args: { SERVICE: command-service } }
-    image: helloworld/command-service:local
+    build:
+      <<: *build
+      args: { SERVICE: command-service }
+    image: ${IMAGE_PREFIX:-helloworld}/command-service:${IMAGE_TAG:-local}
     environment:
       ConnectionStrings__Migrations: Host=postgres;Database=command_db;Username=command_owner;Password=local-dev-only;GSS Encryption Mode=Disable
       Kafka__BootstrapServers: kafka:19092
 
   command-service:
     <<: *service
-    build: { context: .., args: { SERVICE: command-service } }
-    image: helloworld/command-service:local
+    build:
+      <<: *build
+      args: { SERVICE: command-service }
+    image: ${IMAGE_PREFIX:-helloworld}/command-service:${IMAGE_TAG:-local}
     environment:
       <<: [*telemetry, *login]
       ConnectionStrings__CommandDb: Host=postgres;Database=command_db;Username=command_service;Password=local-dev-only;GSS Encryption Mode=Disable
@@ -185,16 +198,20 @@ services:
 
   read-migration:
     <<: *migration
-    build: { context: .., args: { SERVICE: projector } }
-    image: helloworld/projector:local
+    build:
+      <<: *build
+      args: { SERVICE: projector }
+    image: ${IMAGE_PREFIX:-helloworld}/projector:${IMAGE_TAG:-local}
     environment:
       ConnectionStrings__Migrations: Host=postgres;Database=read_db;Username=read_side_owner;Password=local-dev-only;GSS Encryption Mode=Disable
       Kafka__BootstrapServers: kafka:19092
 
   projector:
     <<: *service
-    build: { context: .., args: { SERVICE: projector } }
-    image: helloworld/projector:local
+    build:
+      <<: *build
+      args: { SERVICE: projector }
+    image: ${IMAGE_PREFIX:-helloworld}/projector:${IMAGE_TAG:-local}
     environment:
       <<: *telemetry
       ConnectionStrings__ReadDb: Host=postgres;Database=read_db;Username=read_side_projector;Password=local-dev-only;GSS Encryption Mode=Disable
@@ -207,8 +224,10 @@ services:
 
   query-api:
     <<: *service
-    build: { context: .., args: { SERVICE: query-api } }
-    image: helloworld/query-api:local
+    build:
+      <<: *build
+      args: { SERVICE: query-api }
+    image: ${IMAGE_PREFIX:-helloworld}/query-api:${IMAGE_TAG:-local}
     environment:
       <<: [*telemetry, *login]
       ConnectionStrings__ReadDb: Host=postgres;Database=read_db;Username=read_side_query;Password=local-dev-only;GSS Encryption Mode=Disable
@@ -218,16 +237,20 @@ services:
 
   notification-migration:
     <<: *migration
-    build: { context: .., args: { SERVICE: notification-service } }
-    image: helloworld/notification-service:local
+    build:
+      <<: *build
+      args: { SERVICE: notification-service }
+    image: ${IMAGE_PREFIX:-helloworld}/notification-service:${IMAGE_TAG:-local}
     environment:
       ConnectionStrings__Migrations: Host=postgres;Database=notification_db;Username=notification_owner;Password=local-dev-only;GSS Encryption Mode=Disable
       Kafka__BootstrapServers: kafka:19092
 
   notification-service:
     <<: *service
-    build: { context: .., args: { SERVICE: notification-service } }
-    image: helloworld/notification-service:local
+    build:
+      <<: *build
+      args: { SERVICE: notification-service }
+    image: ${IMAGE_PREFIX:-helloworld}/notification-service:${IMAGE_TAG:-local}
     environment:
       <<: *telemetry
       ConnectionStrings__NotificationDb: Host=postgres;Database=notification_db;Username=notification_service;Password=local-dev-only;GSS Encryption Mode=Disable
@@ -237,6 +260,15 @@ services:
         condition: service_completed_successfully
       kafka-topics:
         condition: service_completed_successfully
+
+  # Finds known vulnerabilities in images. Used by scan-images.sh. Pinned by digest, because a scanner
+  # that someone has replaced could read everything it scans.
+  image-scanner:
+    image: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    profiles: [tools]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - scanner-cache:/root/.cache
 
   # Monitoring is optional: start it with "--profile observability". Services work without it.
   otel-collector:
@@ -286,3 +318,4 @@ volumes:
   kafka-data:
   postgres-data:
   prometheus-data:
+  scanner-cache:
