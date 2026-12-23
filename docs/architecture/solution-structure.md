@@ -19,7 +19,7 @@ src/
   Shared/
     Contracts/                        Phase 7   Integration events
     Messaging/                        Phase 7   Kafka consumer host
-    ServiceDefaults/                  Phase 9   Tokens, health, settings; telemetry in Phase 12
+    ServiceDefaults/                  Phase 9   Tokens, health, settings; telemetry (Phase 12)
 tests/
   Architecture.Tests/                 Phase 3   Dependency rules
   CommandService.UnitTests/           Phase 4   Domain rules, command pipeline
@@ -31,7 +31,7 @@ tests/
   Messaging.IntegrationTests/         Phase 7   Consumer failures, restarts, ordering
   TestSupport/                        Phase 7   PostgreSQL and Kafka containers for tests
   EndToEnd.Tests/                     Phase 11  The whole system during outages and crashes
-deploy/                               Phase 6   Compose files and configuration
+deploy/                               Phase 6   Compose files, monitoring and configuration
 docs/
 ```
 
