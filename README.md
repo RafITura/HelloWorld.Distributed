@@ -46,7 +46,7 @@ Read it back. It usually appears within a second:
 curl -i http://localhost:5100/api/v1/greetings -H "Authorization: Bearer <token>"
 ```
 
-The OpenAPI documents are at `/openapi/v1.json` on ports 5101 and 5102. Browse topics and events in Kafka UI at
+Browse topics and events in Kafka UI at
 `http://localhost:8088`, and manage users in Keycloak at `http://127.0.0.1:8085` as `admin` with the same password.
 
 Stop everything and keep the data:
@@ -80,6 +80,8 @@ dotnet run --project src/NotificationService -- migrate
 Then start each service in its own terminal with `dotnet run --project <folder>`. The folders are
 `src/CommandService/CommandService.Api`, `src/ReadSide/ReadSide.Projector`, `src/ReadSide/ReadSide.QueryApi`,
 `src/NotificationService` and `src/Gateway`. Stop the containers of the same services first.
+
+The OpenAPI documents are then at `/openapi/v1.json` on ports 5101 and 5102.
 
 ## Watch it
 
