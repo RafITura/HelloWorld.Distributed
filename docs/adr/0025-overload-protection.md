@@ -5,7 +5,7 @@
 
 ## Context
 The first load test met its targets at 50 writes and 200 reads per second. At four times that load, the system
-collapsed instead of slowing down. About 20% of requests failed, some answers took 20 seconds, and the Gateway
+collapsed instead of slowing down. At least 20% of requests failed, some answers took 20 seconds, and the Gateway
 and the Query API ran out of memory and restarted.
 
 Two causes strengthened each other:
@@ -26,12 +26,12 @@ system together.
 ## Result
 | At 200 writes/s and 800 reads/s | Before | After |
 |---|---|---|
-| Failed or refused | 20% | 0.4% |
-| Read, 95th percentile | 18.6 s | 0.07 s |
-| Write, 95th percentile | 12.5 s | 0.05 s |
-| Services that crashed | 2 | 0 |
+| Failed or refused | 20 to 77% | 0 to 0.4% |
+| Read, 95th percentile | 17 to 19 s | 0.02 to 0.07 s |
+| Write, 95th percentile | 12 to 16 s | 0.02 to 0.05 s |
+| Runs in which a service crashed | 3 of 3 | 0 of 3 |
 
-Each column is one run on one machine. The "before" run had about 2,600 greetings, the "after" run 200,000.
+Three runs each, on one machine. The slowest "after" run was the only one with 200,000 greetings in the read model.
 
 ## Alternatives
 - **More connections in PostgreSQL:** only moves the limit. Each connection is a process and uses memory, and more
