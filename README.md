@@ -13,7 +13,8 @@ through a transactional outbox, so no event is lost when Kafka is down. A projec
 read model for the Query API, and the Notification Service reacts to the same events. Clients log in with
 Keycloak and reach everything through the API Gateway. End-to-end tests stop and kill parts of the system
 and check that nothing is lost. Each change can be followed in one trace, and alerts report when changes stop
-flowing. Everything runs in containers.
+flowing. Everything runs in containers, and a version tag
+publishes them.
 
 ## Run it
 
@@ -132,3 +133,5 @@ bash deploy/scan-images.sh
 - [Technology baseline](docs/technology-baseline.md)
 - [Outbox runbook](docs/operations/outbox.md)
 - [Read model runbook](docs/operations/read-model.md)
+- [Monitoring runbook](docs/operations/monitoring.md)
+- [Releasing](docs/operations/releasing.md)
