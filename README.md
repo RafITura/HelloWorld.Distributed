@@ -11,7 +11,8 @@ techniques, and [ADR-0001](docs/adr/0001-microservices-for-demonstration.md) say
 In progress. The Command Service stores greetings in PostgreSQL and publishes events to Kafka
 through a transactional outbox, so no event is lost when Kafka is down. A projector builds a separate
 read model for the Query API, and the Notification Service reacts to the same events. Clients log in with
-Keycloak and reach everything through the API Gateway. Full end-to-end tests come next.
+Keycloak and reach everything through the API Gateway. End-to-end tests stop and kill parts of the system
+and check that nothing is lost. Monitoring comes next.
 
 ## Run it
 
@@ -84,12 +85,23 @@ The OpenAPI documents are at `/openapi/v1.json` on ports 5101 and 5102. Browse t
 
 ## Test it
 
+Everything:
+
 ```shell
 dotnet test
 ```
 
-Integration tests start their own PostgreSQL and Kafka containers. To use an existing PostgreSQL instead, set
-`GREETINGS_TEST_POSTGRES` to an administrator connection string. Each run creates and drops its own
+Without the slower end-to-end tests:
+
+```shell
+dotnet test --filter "FullyQualifiedName!~EndToEnd"
+```
+
+The end-to-end tests run the whole system, and stop or kill parts of it. If one fails, read the service logs
+in `tests/EndToEnd.Tests/bin/<configuration>/net10.0/logs`.
+
+Tests start their own PostgreSQL, Kafka and Keycloak containers, so your local data is safe. To use an existing PostgreSQL for
+the integration tests, set `GREETINGS_TEST_POSTGRES` to an administrator connection string. Each run creates and drops its own
 databases.
 
 On Windows, clone to a short path such as `C:\src`. Long paths stop the test programs from starting.
