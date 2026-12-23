@@ -1,15 +1,15 @@
 using System.Text.RegularExpressions;
 
-namespace HelloWorld.EndToEnd.Tests;
+namespace HelloWorld.TestSupport;
 
 /// <summary>Finds the files that the real deployment uses, so the tests cannot drift away from them.</summary>
-internal static class Repository
+public static class Repository
 {
     public static string Root { get; } = FindRoot();
 
     public static string PathTo(params string[] parts) => Path.Combine([Root, .. parts]);
 
-    /// <summary>The exact image version in the Compose file.</summary>
+    /// <summary>The exact image version in the Compose file, so an update there also changes the tests.</summary>
     public static string Image(string name) =>
         Regex.Match(File.ReadAllText(PathTo("deploy", "compose.yaml")), $@"image: (\S*{Regex.Escape(name)}:\S+)") is { Success: true } match
             ? match.Groups[1].Value

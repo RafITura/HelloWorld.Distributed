@@ -12,9 +12,6 @@ public sealed class TestDatabase : IAsyncDisposable
 {
     private const string ServerVariable = "GREETINGS_TEST_POSTGRES";
 
-    // Keep this the same as deploy/compose.yaml.
-    private const string Image = "postgres:17.12";
-
     // Testcontainers removes the container when the test process ends.
     private static readonly Lazy<Task<string>> _server = new(StartServerAsync);
 
@@ -59,7 +56,7 @@ public sealed class TestDatabase : IAsyncDisposable
             return existing;
         }
 
-        var container = new PostgreSqlBuilder(Image).Build();
+        var container = new PostgreSqlBuilder(Repository.Image("postgres")).Build();
         await container.StartAsync();
 
         return container.GetConnectionString();

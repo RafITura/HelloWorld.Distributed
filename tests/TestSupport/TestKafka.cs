@@ -9,10 +9,7 @@ namespace HelloWorld.TestSupport;
 /// <summary>A Kafka broker in a container.</summary>
 public sealed class TestKafka : IAsyncDisposable
 {
-    // Keep this the same as deploy/compose.yaml.
-    private const string Image = "apache/kafka:4.3.2";
-
-    private readonly KafkaContainer _container = new KafkaBuilder(Image)
+    private readonly KafkaContainer _container = new KafkaBuilder(Repository.Image("apache/kafka"))
         // Kafka normally waits three seconds for more members before a new group starts.
         .WithEnvironment("KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS", "0")
         // As in deploy/compose.yaml, so a missing topic is an error here too.
