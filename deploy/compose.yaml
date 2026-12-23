@@ -74,7 +74,7 @@ services:
         condition: service_healthy
 
   kafka:
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.4.0
     environment:
       # One node acts as broker and controller. Production needs at least three of each.
       CLUSTER_ID: aGVsbG8td29ybGQtMDAwMQ
@@ -105,7 +105,7 @@ services:
       start_period: 30s
 
   kafka-topics:
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.4.0
     entrypoint: ["/bin/bash", "/scripts/create-topics.sh"]
     environment:
       KAFKA_SERVERS: kafka:19092
