@@ -32,6 +32,18 @@ shows how far it got.
 
 `ServiceSilent` also fires when you stop a service on purpose. It clears after a day.
 
+## Known issue: a slow restart after Kafka hangs
+
+Seen once, on 2026-12-23. The projector started while Kafka was frozen. Kafka returned after two and a half
+minutes, but the projector joined its group only two and a half minutes later. It lost nothing and recovered
+alone, and `ConsumerStuck` reported it. Its health check stayed healthy the whole time.
+
+It joined 300 seconds after it started, which is how often the Kafka client refreshes its list of topics.
+That is a clue, not a proven cause: about 170 further attempts did not repeat it.
+
+**If it happens again,** restart the consumer. To find the cause, first set `Debug = "cgrp,topic,metadata"` in
+`EventConsumer` and look for `postponing join`.
+
 ## Find the logs of a trace
 
 Every log line includes the trace ID. Copy it from Grafana and search the service logs for it.
@@ -43,4 +55,12 @@ Edit `deploy/prometheus/alerts.yml`, add a case to `alerts.test.yml`, then run:
 
 ```shell
 docker compose -f deploy/compose.yaml run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/alerts.test.yml
+```
+
+## Change the dashboard
+
+Edit it in Grafana, export the JSON over `deploy/grafana/dashboards/greetings.json`, then restart Grafana:
+
+```shell
+docker compose -f deploy/compose.yaml restart grafana
 ```
