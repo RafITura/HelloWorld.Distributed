@@ -545,7 +545,7 @@
     {
       "type": "timeseries",
       "title": "Time until a change is handled, 95th percentile",
-      "description": "From the change itself until the consumer finished. For the projector, this is how stale reads are.",
+      "description": "From the change itself until the consumer finished. For the projector, this is how stale reads are. A burst right after a consumer restarts is not shown here, but it is in Events waiting.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
