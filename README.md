@@ -12,7 +12,8 @@ In progress. The Command Service stores greetings in PostgreSQL and publishes ev
 through a transactional outbox, so no event is lost when Kafka is down. A projector builds a separate
 read model for the Query API, and the Notification Service reacts to the same events. Clients log in with
 Keycloak and reach everything through the API Gateway. End-to-end tests stop and kill parts of the system
-and check that nothing is lost. Monitoring comes next.
+and check that nothing is lost. Each change can be followed in one trace, and alerts report when changes stop
+flowing. Next, the services themselves move into containers.
 
 ## Run it
 
@@ -82,6 +83,18 @@ curl -i http://localhost:5100/api/v1/greetings -H "Authorization: Bearer <token>
 
 The OpenAPI documents are at `/openapi/v1.json` on ports 5101 and 5102. Browse topics and events in Kafka UI at
 `http://localhost:8088`, and manage users in Keycloak at `http://127.0.0.1:8085` as `admin` with the same password.
+
+## Watch it
+
+Start the monitoring containers:
+
+```shell
+docker compose -f deploy/compose.yaml --profile observability up --detach --wait
+```
+
+Open the dashboard at http://localhost:3000. The table at the bottom shows recent changes: open one to follow it
+from the request through Kafka to each consumer. The [monitoring runbook](docs/operations/monitoring.md) explains
+every alert.
 
 ## Test it
 
