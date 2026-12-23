@@ -20,10 +20,10 @@ two different things.
 
 ## Run a published version
 
-Nothing is built, so only the `deploy` folder is needed. In Bash, replacing `<owner>`:
+Nothing is built, so only the `deploy` folder is needed. In Bash:
 
 ```shell
-IMAGE_PREFIX=ghcr.io/<owner>/helloworld.distributed IMAGE_TAG=1.0.0 docker compose -f deploy/compose.yaml --profile services up --no-build --detach --wait
+IMAGE_PREFIX=ghcr.io/rafitura/helloworld.distributed IMAGE_TAG=1.0.0 docker compose -f deploy/compose.yaml --profile services up --no-build --detach --wait
 ```
 
 To go back to an older version, run the same command with its number. Database changes are not undone, which
