@@ -1,6 +1,6 @@
 # ADR-0025: Protection against overload
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 
 ## Context
