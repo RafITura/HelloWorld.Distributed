@@ -28,6 +28,7 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | Tests | xunit.runner.visualstudio | 4.0.2 |
 | Tests | Microsoft.Extensions.Hosting | 10.0.16 |
 | Tests | Microsoft.Extensions.Logging | 10.0.16 |
+| Tests | Microsoft.Extensions.TimeProvider.Testing | 10.11.1 |
 | Tests | Microsoft.NET.Test.Sdk | 18.13.0 |
 | Tests | Microsoft.AspNetCore.Mvc.Testing | 10.0.16 |
 | Tests | Testcontainers.PostgreSql, Testcontainers.Kafka | 4.17.0 |

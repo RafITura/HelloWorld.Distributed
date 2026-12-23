@@ -63,14 +63,20 @@ internal sealed class ConsumerScenario : IAsyncDisposable
 
     public ConcurrentQueue<LogLevel> LogLevels { get; } = [];
 
-    public static async Task<ConsumerScenario> CreateAsync(TestKafka kafka, int partitions = 1)
+    public static async Task<ConsumerScenario> CreateAsync(TestKafka kafka, int partitions = 1, bool withDeadLetterTopic = true)
     {
         var scenario = new ConsumerScenario(kafka);
         await kafka.CreateTopicsAsync(partitions, scenario._options.Topic);
-        await kafka.CreateTopicsAsync(1, scenario._options.DeadLetterTopic);
+
+        if (withDeadLetterTopic)
+        {
+            await scenario.CreateDeadLetterTopicAsync();
+        }
 
         return scenario;
     }
+
+    public Task CreateDeadLetterTopicAsync() => _kafka.CreateTopicsAsync(1, _options.DeadLetterTopic);
 
     public async Task<IHost> StartConsumerAsync(TimeSpan? handlerTimeout = null)
     {
