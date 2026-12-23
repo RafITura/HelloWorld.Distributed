@@ -1,6 +1,6 @@
 # ADR-0020: Gateway, login and resilience
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 
 ## Context
