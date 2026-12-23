@@ -20,7 +20,7 @@ two different things.
 
 ## Run a published version
 
-Nothing is built, so only the `deploy` folder is needed. Replace `<owner>`:
+Nothing is built, so only the `deploy` folder is needed. In Bash, replacing `<owner>`:
 
 ```shell
 IMAGE_PREFIX=ghcr.io/<owner>/helloworld.distributed IMAGE_TAG=1.0.0 docker compose -f deploy/compose.yaml --profile services up --no-build --detach --wait
