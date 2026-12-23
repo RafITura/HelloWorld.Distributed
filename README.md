@@ -59,7 +59,7 @@ With 200,000 greetings, on one developer machine that also ran the load test:
 | Until a change can be read, 95th percentile | 2 s | 0.3 s | 0.8 s |
 | Requests refused | | 0 | 0.4% |
 
-The first run at the higher load **crashed two services**. The graphs below show that run on the left and the same
+At first, the higher load **crashed two services**, every time. The graphs below show such a run on the left and the same
 load after the correction on the right. [ADR-0025](docs/adr/0025-overload-protection.md) explains the cause, and
 [the load test](tests/Load/README.md) can be repeated.
 
