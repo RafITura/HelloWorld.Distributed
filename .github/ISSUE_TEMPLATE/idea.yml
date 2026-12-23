@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest an improvement or question a decision
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which problem does it solve?
+      description: If it concerns an existing decision, name its ADR.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you suggest, and what does it cost?
+    validations:
+      required: true

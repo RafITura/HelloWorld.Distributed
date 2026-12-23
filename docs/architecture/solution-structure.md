@@ -1,38 +1,38 @@
 # Solution structure
 
-The rules and reasoning are in [ADR-0012](../adr/0012-solution-structure.md). Projects are created in
-the phase shown, so the repository contains no empty placeholders for future services.
+The rules and reasoning are in [ADR-0012](../adr/0012-solution-structure.md).
 
 ```text
 src/
   CommandService/
-    CommandService.Domain/            Phase 3   Greeting rules
-    CommandService.Application/       Phase 3   Commands, handlers, ports
-    CommandService.Infrastructure/    Phase 3   EF Core, outbox
-    CommandService.Api/               Phase 3   HTTP and composition root
-  Gateway/                            Phase 10  YARP, authentication, rate limits
+    CommandService.Domain/                Greeting rules
+    CommandService.Application/           Commands, handlers, ports
+    CommandService.Infrastructure/        EF Core, outbox
+    CommandService.Api/                   HTTP and composition root
+  Gateway/                                YARP, authentication, rate limits
   ReadSide/
-    ReadSide.Persistence/             Phase 9   Read model and migrations
-    ReadSide.QueryApi/                Phase 9   Queries
-    ReadSide.Projector/               Phase 9   Kafka to read model
-  NotificationService/                Phase 9   Independent consumer
+    ReadSide.Persistence/                 Read model and migrations
+    ReadSide.QueryApi/                    Queries
+    ReadSide.Projector/                   Kafka to read model
+  NotificationService/                    Independent consumer
   Shared/
-    Contracts/                        Phase 7   Integration events
-    Messaging/                        Phase 7   Kafka consumer host
-    ServiceDefaults/                  Phase 9   Tokens, health, settings; telemetry (Phase 12)
+    Contracts/                            Integration events
+    Messaging/                            Kafka consumer host
+    ServiceDefaults/                      Tokens, health, settings, telemetry
 tests/
-  Architecture.Tests/                 Phase 3   Dependency rules
-  CommandService.UnitTests/           Phase 4   Domain rules, command pipeline
-  CommandService.IntegrationTests/    Phase 4   HTTP, security, races, database
-  ReadSide.IntegrationTests/          Phase 9   Projection, queries, paging
-  NotificationService.IntegrationTests/ Phase 9 Duplicates, old events, outages
-  Contracts.Tests/                    Phase 7   Event compatibility
-  Gateway.IntegrationTests/           Phase 10  Routing, limits, retries, circuit breaker
-  Messaging.IntegrationTests/         Phase 7   Consumer failures, restarts, ordering
-  TestSupport/                        Phase 7   PostgreSQL and Kafka containers for tests
-  EndToEnd.Tests/                     Phase 11  The whole system during outages and crashes
-Dockerfile                            Phase 13  Builds all five service images
-deploy/                               Phase 6   Compose files, monitoring and configuration
+  Architecture.Tests/                     Dependency rules
+  CommandService.UnitTests/               Domain rules, command pipeline
+  CommandService.IntegrationTests/        HTTP, security, races, database
+  ReadSide.IntegrationTests/              Projection, queries, paging
+  NotificationService.IntegrationTests/   Duplicates, old events, outages
+  Contracts.Tests/                        Event compatibility
+  Gateway.IntegrationTests/               Routing, limits, retries, circuit breaker
+  Messaging.IntegrationTests/             Consumer failures, restarts, ordering
+  TestSupport/                            PostgreSQL and Kafka containers for tests
+  EndToEnd.Tests/                         The whole system during outages and crashes
+  Load/                                   The load test
+Dockerfile                                Builds all five service images
+deploy/                                   Compose files, monitoring and configuration
 docs/
 ```
 

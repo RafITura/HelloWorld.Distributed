@@ -19,17 +19,33 @@ database.** The distribution exists to demonstrate distributed systems technique
 
 ## Quality targets
 
-These are local targets to be measured, not results.
+Measured on one developer machine with 50 writes and 200 reads per second and 200,000 greetings. The
+[load test](../../tests/Load/README.md) has the details.
 
-| Quality | Target |
-|---|---|
-| Write latency | p95 under 100 ms |
-| Read latency | p95 under 50 ms |
-| Read model lag | p95 under 2 s |
-| Accepted writes lost while Kafka is down | Zero |
-| Effect of duplicate events on the read model | None |
+| Quality | Target | Result |
+|---|---|---|
+| Write latency | p95 under 100 ms | 11 ms |
+| Read latency, lists | p95 under 50 ms | 7 ms |
+| Read latency, statistics | p95 under 50 ms | **Missed:** 110 to 170 ms, one request at a time |
+| Read model lag | p95 under 2 s | 0.3 s |
+| Accepted writes lost while Kafka is down | Zero | Zero, tested |
+| Effect of duplicate events on the read model | None | None, tested |
+
+Statistics are counted on each request. Keeping running totals in the projector would fix this, but repeated
+events must then not count twice. It is not worth that until someone needs it.
 
 **Out of scope:** Kubernetes, event sourcing, sagas, multi-region deployment and a UI.
+
+## Context
+
+```mermaid
+flowchart LR
+    user([User or application]) -->|manages greetings, HTTP| system[HelloWorld.Distributed]
+    user -->|logs in| keycloak[Keycloak<br/>login server]
+    system -->|checks tokens with its keys| keycloak
+    system -.->|notifies owners, simulated| owner([Greeting owner])
+    operator([Operator]) -->|dashboards and alerts| system
+```
 
 ## Containers
 
@@ -76,6 +92,48 @@ sequenceDiagram
     P->>K: Commit offset
 ```
 
+## When Kafka is down
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Command Service
+    participant D as command_db
+    participant K as Kafka
+    C->>S: POST /greetings
+    S->>D: Save greeting and outbox row together
+    S-->>C: 201, as usual
+    S-xK: Produce
+    Note over S,K: Kafka does not answer.<br/>The row stays and the publisher waits longer each time.
+    Note over K: Kafka returns
+    S->>K: Produce, in the original order
+    K-->>S: Acknowledged
+    S->>D: Mark row as published
+```
+
+## When an event arrives twice
+
+A crash after Kafka's acknowledgement, but before the row is marked, sends the event again.
+
+```mermaid
+sequenceDiagram
+    participant S as Command Service
+    participant K as Kafka
+    participant P as Projector
+    participant N as Notification Service
+    S->>K: Event, version 3
+    Note over S: Crash and restart
+    S->>K: The same event again
+    K->>P: Version 3
+    P->>P: Stored version is 2: update
+    K->>P: Version 3
+    P->>P: Stored version is already 3: ignore
+    K->>N: Event ID
+    N->>N: Unknown: notify and record it
+    K->>N: The same event ID
+    N->>N: Already recorded: ignore
+```
+
 ## Consistency
 
 - Writes to one greeting are strongly consistent. Reads are eventually consistent.
@@ -92,6 +150,7 @@ sequenceDiagram
 | PostgreSQL hangs | 503 before the gateway gives up | Timeouts are not retried |
 | PostgreSQL restarts | Usually nothing | Requests retry unless a commit was already sent |
 | A service is unreachable or slow | 502, 504, then 503 at once | The gateway stops calling it for a few seconds; the other service is unaffected |
+| More requests than the system can handle | Some get 503 at once and can retry | The gateway limits requests in progress, separately for reads and writes |
 | Keycloak down | Existing tokens work; new logins fail | Services use cached keys. One that starts during the outage answers 503 |
 | Projector down | Stale reads | Lag grows; it resumes from its committed offset. After a crash, that takes about 10 seconds |
 | Malformed event | One greeting may be stale | Event goes to the dead letter topic; an alert fires |
