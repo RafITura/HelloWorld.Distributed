@@ -1,6 +1,6 @@
 # ADR-0024: Delivery pipeline
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 
 ## Context
