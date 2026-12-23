@@ -88,7 +88,10 @@ public sealed class GreetingSystem : IAsyncLifetime
         });
         _services.AddRange([command, projector, query, notification, gateway]);
 
-        await Task.WhenAll(command.MigrateAsync(), projector.MigrateAsync(), notification.MigrateAsync());
+        await Task.WhenAll(
+            command.MigrateAsync(Database("command_db", "command_owner")),
+            projector.MigrateAsync(Database("read_db", "read_side_owner")),
+            notification.MigrateAsync(Database("notification_db", "notification_owner")));
         await Task.WhenAll(_services.Select(service => service.StartAsync()));
     }
 

@@ -2,6 +2,11 @@ using HelloWorld.Gateway;
 using HelloWorld.ServiceDefaults;
 using Yarp.ReverseProxy.Forwarder;
 
+if (await HealthProbe.HandleAsync(args))
+{
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry("gateway");
 var limits = builder.Configuration.GetSection("Limits").Get<GatewayLimits>() ?? new GatewayLimits();

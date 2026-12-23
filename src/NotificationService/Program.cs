@@ -4,9 +4,19 @@ using HelloWorld.NotificationService;
 using HelloWorld.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
+if (await HealthProbe.HandleAsync(args))
+{
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry("notification-service");
-var connectionString = builder.Configuration.GetRequired("ConnectionStrings:NotificationDb");
+
+// Only migrations use the account that may change tables. The running service never sees its password.
+var isMigration = args is ["migrate"];
+var database = isMigration ? "ConnectionStrings:Migrations" : "ConnectionStrings:NotificationDb";
+
+var connectionString = builder.Configuration.GetRequired(database);
 
 builder.Services.AddDbContext<NotificationDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddHealthChecks().AddDbContextCheck<NotificationDbContext>("notification_db");
@@ -21,7 +31,7 @@ builder.Services.AddEventConsumer<GreetingNotifier>(new ConsumerOptions
 
 var app = builder.Build();
 
-if (args is ["migrate"])
+if (isMigration)
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<NotificationDbContext>().Database.MigrateAsync();
