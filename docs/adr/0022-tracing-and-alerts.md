@@ -1,6 +1,6 @@
 # ADR-0022: Tracing and alerts
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 
 ## Context
