@@ -1,0 +1,18 @@
+# Added to deploy/compose.yaml for a load test. One user sends all requests, so the limits per user are lifted.
+services:
+  gateway:
+    environment:
+      Limits__ReadBurst: 100000
+      Limits__ReadsPerSecond: 100000
+      Limits__WriteBurst: 100000
+      Limits__WritesPerSecond: 100000
+
+  load-test:
+    image: grafana/k6:2.4.0
+    profiles: [tools]
+    command: ["run", "--quiet", "/load/greetings.js"]
+    environment:
+      WRITES: ${WRITES:-50}
+      READS: ${READS:-200}
+    volumes:
+      - ../tests/Load:/load:ro

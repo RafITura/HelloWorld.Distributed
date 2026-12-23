@@ -27,7 +27,7 @@ updates:
       - { dependency-name: "dotnet/*", update-types: ["version-update:semver-major", "version-update:semver-minor"] }
 
   - package-ecosystem: docker-compose
-    directory: /deploy
+    directories: [/deploy, /tests/Load]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     ignore:
