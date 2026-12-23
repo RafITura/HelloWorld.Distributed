@@ -112,6 +112,51 @@ services:
       retries: 20
       start_period: 60s
 
+  # Monitoring is optional: start it with "--profile observability". Services work without it.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    profiles: [observability]
+    command: ["--config=/etc/collector/config.yaml"]
+    ports:
+      - "127.0.0.1:4317:4317"
+    volumes:
+      - ./collector:/etc/collector:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  tempo:
+    image: grafana/tempo:3.1.2
+    profiles: [observability]
+    command: ["-config.file=/etc/tempo/config.yaml"]
+    volumes:
+      - ./tempo:/etc/tempo:ro
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    profiles: [observability]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: local-dev-only
+      # Dashboards open without a login. Only this machine can reach the port.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/greetings.json
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
 volumes:
   kafka-data:
   postgres-data:
+  prometheus-data:

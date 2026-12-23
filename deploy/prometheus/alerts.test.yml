@@ -1,0 +1,84 @@
+# Run: docker compose -f deploy/compose.yaml run --rm --no-deps --entrypoint promtool prometheus test rules /etc/prometheus/alerts.test.yml
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 10s
+
+tests:
+  - name: A healthy system raises nothing
+    interval: 10s
+    input_series:
+      - { series: 'greetings_outbox_pending', values: '0x120' }
+      - { series: 'greetings_outbox_poisoned', values: '0x120' }
+      - { series: 'greetings_outbox_oldest_pending_age_seconds', values: '0x120' }
+      # A busy partition has some lag, but its offset moves.
+      - { series: 'kafka_consumer_group_lag_ratio{group="g", topic="t", partition="0"}', values: '3x120' }
+      - { series: 'kafka_consumer_group_offset_ratio{group="g", topic="t", partition="0"}', values: '0+5x120' }
+      # Old dead letters do not alert again.
+      - { series: 'kafka_partition_current_offset_ratio{topic="t.g.dlt", partition="0"}', values: '4x120' }
+      - { series: 'http_server_request_duration_seconds_count{job="gateway", http_response_status_code="200"}', values: '0+100x120' }
+      - { series: 'http_server_request_duration_seconds_count{job="gateway", http_response_status_code="503"}', values: '0+1x120' }
+      - { series: 'target_info{job="projector"}', values: '1x120' }
+      - { series: 'up{job="collector"}', values: '1x120' }
+    promql_expr_test:
+      - expr: count(ALERTS)
+        eval_time: 20m
+        exp_samples: []
+
+  - name: A growing outbox alerts
+    interval: 10s
+    input_series:
+      - { series: 'greetings_outbox_pending', values: '1x60' }
+      - { series: 'greetings_outbox_poisoned', values: '1x60' }
+      - { series: 'greetings_outbox_oldest_pending_age_seconds', values: '0+10x60' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - { labels: '{alertname="OutboxStuck"}', value: 1 }
+          - { labels: '{alertname="PoisonedEvent"}', value: 1 }
+
+  - name: One stuck partition alerts while another makes progress
+    interval: 10s
+    input_series:
+      - { series: 'greetings_outbox_pending', values: '0x60' }
+      - { series: 'kafka_consumer_group_lag_ratio{group="g", topic="t", partition="0"}', values: '2x60' }
+      - { series: 'kafka_consumer_group_offset_ratio{group="g", topic="t", partition="0"}', values: '7x60' }
+      - { series: 'kafka_consumer_group_lag_ratio{group="g", topic="t", partition="1"}', values: '2x60' }
+      - { series: 'kafka_consumer_group_offset_ratio{group="g", topic="t", partition="1"}', values: '0+5x60' }
+      - { series: 'kafka_partition_current_offset_ratio{topic="t.g.dlt", partition="0"}', values: '0x20 1x39' }
+    promql_expr_test:
+      - expr: count by (alertname, partition) (ALERTS{alertstate="firing"})
+        eval_time: 6m
+        exp_samples:
+          - { labels: '{alertname="ConsumerStuck", partition="0"}', value: 1 }
+          - { labels: '{alertname="DeadLetters"}', value: 1 }
+
+  - name: A silent service is named, and an unmeasured outbox is not healthy
+    interval: 10s
+    input_series:
+      - { series: 'greetings_outbox_pending', values: '0x12 stale' }
+      - { series: 'target_info{job="command-service"}', values: '1x12 stale' }
+      - { series: 'target_info{job="gateway"}', values: '1x60' }
+      - { series: 'up{job="collector"}', values: '1x60' }
+      - { series: 'http_server_request_duration_seconds_count{job="gateway", http_response_status_code="200"}', values: '0+5x60' }
+      - { series: 'http_server_request_duration_seconds_count{job="gateway", http_response_status_code="503"}', values: '0+5x60' }
+    promql_expr_test:
+      - expr: count by (alertname, job) (ALERTS{alertstate="firing"})
+        eval_time: 8m
+        exp_samples:
+          - { labels: '{alertname="ServiceSilent", job="command-service"}', value: 1 }
+          - { labels: '{alertname="OutboxUnknown"}', value: 1 }
+          - { labels: '{alertname="GatewayErrors"}', value: 1 }
+
+  - name: Broken monitoring reports itself, not every service
+    interval: 10s
+    input_series:
+      - { series: 'greetings_outbox_pending', values: '0x60' }
+      - { series: 'target_info{job="gateway"}', values: '1x12 stale' }
+      - { series: 'up{job="collector"}', values: '1x12 0x47' }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 8m
+        exp_samples:
+          - { labels: '{alertname="MonitoringDown"}', value: 1 }

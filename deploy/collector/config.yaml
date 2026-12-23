@@ -1,0 +1,42 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+  # Reads consumer progress from Kafka itself. A crashed consumer cannot report its own lag.
+  kafka_metrics:
+    brokers: [kafka:19092]
+    scrapers: [consumers, topics]
+    collection_interval: 10s
+    topic_match: ^greetings\.
+    group_match: ^greetings-
+
+processors:
+  # Drops data instead of running out of memory.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+
+exporters:
+  otlp_grpc/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+    sending_queue:
+      batch:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # By default, the last value of a stopped service would look current for five minutes.
+    metric_expiration: 1m
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_grpc/tempo]
+    metrics:
+      receivers: [otlp, kafka_metrics]
+      processors: [memory_limiter]
+      exporters: [prometheus]
