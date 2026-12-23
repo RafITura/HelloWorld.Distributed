@@ -14,6 +14,7 @@ updates:
     ignore:
       - { dependency-name: MediatR, versions: [">=13"] }
       - { dependency-name: "Microsoft.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Serilog.AspNetCore", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Npgsql*", update-types: ["version-update:semver-major"] }
       - { dependency-name: dotnet-ef, update-types: ["version-update:semver-major"] }
 
