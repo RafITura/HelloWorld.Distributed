@@ -145,6 +145,37 @@ public sealed class GatewayTests
         Assert.Contains(HttpStatusCode.TooManyRequests, statuses);
     }
 
+    // Many users can overload the system together while each stays within their own allowance.
+    [Fact]
+    public async Task Too_many_simultaneous_reads_are_refused_at_once_without_affecting_writes()
+    {
+        await using var scenario = await GatewayScenario.CreateAsync(("Limits:SimultaneousRequests", "2"));
+        var release = new TaskCompletionSource();
+        scenario.Queries.Respond = async context =>
+        {
+            await release.Task;
+            await context.Response.WriteAsync("ok");
+        };
+
+        var accepted = Enumerable.Range(0, 2).Select(_ => scenario.CreateClient().GetAsync("greetings", Cancellation)).ToList();
+        await Eventually.TrueAsync(() => Task.FromResult(scenario.Queries.Requests.Count == 2), "both reads reach the service");
+
+        var client = scenario.CreateClient();
+        var refused = client.GetAsync("greetings", Cancellation);
+        var finishedFirst = await Task.WhenAny(refused, Task.Delay(TimeSpan.FromSeconds(3), Cancellation));
+        var write = await client.PostAsJsonAsync("greetings", new { }, Cancellation);
+        var health = await client.GetAsync("/health/live", Cancellation);
+        release.SetResult();
+
+        Assert.Same(refused, finishedFirst);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await refused).StatusCode);
+        Assert.NotNull((await refused).Headers.RetryAfter);
+        Assert.Equal(HttpStatusCode.OK, write.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
+        Assert.All(await Task.WhenAll(accepted), response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("greetings", Cancellation)).StatusCode);
+    }
+
     [Fact]
     public async Task Tokens_that_cannot_be_checked_are_not_called_invalid()
     {

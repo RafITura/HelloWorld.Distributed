@@ -24,13 +24,28 @@ internal static class RateLimiting
                     var seconds = Math.Max(1, (int)Math.Ceiling(delay.TotalSeconds));
                     context.HttpContext.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
                 }
+                else
+                {
+                    // Only the limit for all users gives no delay. This caller did nothing wrong, so 429 would mislead.
+                    context.HttpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                    context.HttpContext.Response.Headers.RetryAfter = "1";
+                }
 
                 return ValueTask.CompletedTask;
             };
 
+            // Health checks are exempt: restarting a gateway because it is busy would make things worse.
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                context.Request.Path.StartsWithSegments("/health")
+                    ? RateLimitPartition.GetNoLimiter("health")
+                    : RateLimitPartition.GetConcurrencyLimiter(IsRead(context) ? "reads" : "writes", _ => new ConcurrencyLimiterOptions
+                    {
+                        PermitLimit = limits.SimultaneousRequests,
+                    }));
+
             options.AddPolicy(PolicyName, context =>
             {
-                var isRead = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
+                var isRead = IsRead(context);
 
                 // Without a valid token there is no user, so the network address has to do.
                 var user = context.User.FindFirst("sub")?.Value;
@@ -44,4 +59,7 @@ internal static class RateLimiting
                 });
             });
         });
+
+    private static bool IsRead(HttpContext context) =>
+        HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
 }
