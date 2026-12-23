@@ -42,6 +42,7 @@ A file cannot set these. Do it once, under **Settings**:
 
 - **Rules:** require a pull request and the checks `build-and-test`, `end-to-end` and `containers` on `main`.
   Forbid changing or deleting `v*` tags.
-- **Advanced Security:** turn on Dependabot alerts, secret scanning with push protection, and CodeQL's default setup.
+- **Advanced Security:** turn on Dependabot alerts, secret scanning with push protection, CodeQL's
+  default setup, and private vulnerability reporting.
 - **Actions:** allow only actions pinned to a commit.
 - **Packages:** after the first release, make each package public. New ones start private.

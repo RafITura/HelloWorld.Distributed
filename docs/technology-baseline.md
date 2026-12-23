@@ -32,6 +32,7 @@ every week.
 | Tests | Microsoft.NET.Test.Sdk |
 | Tests | Microsoft.AspNetCore.Mvc.Testing |
 | Tests | Testcontainers.PostgreSql, Testcontainers.Kafka |
+| Load test | k6, as a container |
 
 ## Security override
 
@@ -55,4 +56,4 @@ pinned to an exact version, never `latest`. The tests read the same versions fro
 ## Development machine
 
 - .NET 10 SDK and Git.
-- Rancher Desktop with the dockerd (moby) engine, from Phase 6 onwards. See [ADR-0016](adr/0016-rancher-desktop.md).
+- Rancher Desktop with the dockerd (moby) engine. See [ADR-0016](adr/0016-rancher-desktop.md).
