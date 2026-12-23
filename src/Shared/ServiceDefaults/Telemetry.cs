@@ -8,6 +8,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
+using Serilog.Extensions.Logging;
 using Serilog.Formatting.Compact;
 
 namespace HelloWorld.ServiceDefaults;
@@ -56,7 +57,9 @@ public static class Telemetry
             : configuration.WriteTo.Console(new RenderedCompactJsonFormatter()).CreateLogger();
 
         builder.Logging.ClearProviders();
-        builder.Logging.AddSerilog(logger, dispose: true);
+
+        // Not AddSerilog, because it adds a rule that overrides every level in the "Logging" section.
+        builder.Logging.AddProvider(new SerilogLoggerProvider(logger, dispose: true));
     }
 
     /// <summary>
