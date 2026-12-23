@@ -21,7 +21,7 @@ terminals to see the system work.
 - Each database has two accounts. The **owner** may change tables and is used only by migrations. The
   **service account** may only change data. A break-in through the API cannot drop a table.
 - Migrations run once, in their own container, before the service starts. If one fails, the service does
-  not start.
+  not start. Exit code 139 is how .NET ends after any unhandled error in a container. The log gives the reason.
 
 ### Running
 - Containers have a read-only disk, no special rights and a memory limit.
