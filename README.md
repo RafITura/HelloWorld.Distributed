@@ -1,5 +1,7 @@
 # HelloWorld.Distributed
 
+[![CI](https://github.com/RafITura/HelloWorld.Distributed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RafITura/HelloWorld.Distributed/actions/workflows/ci.yml)
+
 **What does it take to say hello without ever losing a greeting?**
 
 A Hello World built like a distributed system: five .NET 10 services, CQRS, Kafka, a transactional outbox,
