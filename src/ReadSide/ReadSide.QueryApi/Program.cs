@@ -27,8 +27,9 @@ builder.Services.AddMediatR(configuration => configuration
     .RegisterServicesFromAssemblyContaining<Program>()
     .AddOpenBehavior(typeof(ValidationBehavior<,>)));
 
-// Short limits, so that the service answers before the gateway gives up after ten seconds.
-var readDb = new NpgsqlConnectionStringBuilder(builder.Configuration.GetRequired("ConnectionStrings:ReadDb")) { Timeout = 2, CommandTimeout = 5 };
+// Short limits, so that the service answers before the gateway gives up after ten seconds. The default of
+// 100 connections would let one service use all that PostgreSQL allows (ADR-0025).
+var readDb = new NpgsqlConnectionStringBuilder(builder.Configuration.GetRequired("ConnectionStrings:ReadDb")) { Timeout = 2, CommandTimeout = 5, MaxPoolSize = 30 };
 builder.Services.AddReadDatabase(readDb.ConnectionString, npgsql => npgsql.ExecutionStrategy(dependencies => new ReadRetryStrategy(dependencies)));
 
 var app = builder.Build();

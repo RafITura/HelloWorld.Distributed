@@ -16,7 +16,8 @@ public static class InfrastructureServices
     {
         // The defaults of 15 and 30 seconds would keep users waiting. Three attempts to connect must also
         // finish before the gateway gives up after ten seconds, or users never see the clearer 503.
-        var requestConnection = new NpgsqlConnectionStringBuilder(connectionString) { Timeout = 2, CommandTimeout = 5 };
+        // The default of 100 connections would let one service use all that PostgreSQL allows (ADR-0025).
+        var requestConnection = new NpgsqlConnectionStringBuilder(connectionString) { Timeout = 2, CommandTimeout = 5, MaxPoolSize = 30 };
 
         services.AddDbContext<CommandDbContext>(options => options
             .UseNpgsql(requestConnection.ConnectionString, npgsql => npgsql.ExecutionStrategy(dependencies => new UnsavedOnlyRetryStrategy(dependencies)))
