@@ -24,3 +24,4 @@ Each record explains one significant decision, its alternatives and its costs. A
 | [0018](0018-outbox-implementation.md) | Outbox implementation |
 | [0019](0019-read-side-and-notifications.md) | Read side and notifications |
 | [0020](0020-gateway-and-resilience.md) | Gateway, login and resilience |
+| [0021](0021-end-to-end-tests.md) | End-to-end tests |

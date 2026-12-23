@@ -89,12 +89,14 @@ sequenceDiagram
 |---|---|---|
 | Kafka down | Writes and reads work; reads go stale | Outbox grows, then drains |
 | PostgreSQL down | 503 with `Retry-After` | Consumers pause and do not advance offsets |
+| PostgreSQL hangs | 503 before the gateway gives up | Timeouts are not retried |
 | PostgreSQL restarts | Usually nothing | Requests retry unless a commit was already sent |
 | A service is unreachable or slow | 502, 504, then 503 at once | The gateway stops calling it for a few seconds; the other service is unaffected |
 | Keycloak down | Existing tokens work; new logins fail | Services use cached keys. One that starts during the outage answers 503 |
-| Projector down | Stale reads | Lag grows; it resumes from its committed offset |
+| Projector down | Stale reads | Lag grows; it resumes from its committed offset. After a crash, that takes about 10 seconds |
 | Malformed event | One greeting may be stale | Event goes to the dead letter topic; an alert fires |
 | Outbox row cannot be published | One greeting is stale | Later events for that greeting only are held |
 | Client retries `POST` after a timeout | The original result | `Idempotency-Key` prevents a second create |
 
-Each row becomes an automated test in a later phase.
+Automated tests cover these rows. The [end-to-end tests](../adr/0021-end-to-end-tests.md) also check
+after each outage that nothing was lost.

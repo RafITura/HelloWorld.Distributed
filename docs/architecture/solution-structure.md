@@ -30,7 +30,7 @@ tests/
   Gateway.IntegrationTests/           Phase 10  Routing, limits, retries, circuit breaker
   Messaging.IntegrationTests/         Phase 7   Consumer failures, restarts, ordering
   TestSupport/                        Phase 7   PostgreSQL and Kafka containers for tests
-  EndToEnd.Tests/                     Phase 11
+  EndToEnd.Tests/                     Phase 11  The whole system during outages and crashes
 deploy/                               Phase 6   Compose files and configuration
 docs/
 ```
