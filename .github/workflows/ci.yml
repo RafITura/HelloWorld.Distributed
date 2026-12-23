@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # New vulnerabilities appear in old code, so check weekly even without changes.
+  schedule:
+    - cron: "17 5 * * 1"
+  # The release workflow runs these same checks first.
+  workflow_call:
 
 permissions:
   contents: read
@@ -19,6 +24,8 @@ jobs:
     steps:
       # Actions are pinned to commits because tags can be moved.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -40,6 +47,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -57,10 +66,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build and start everything
         run: docker compose -f deploy/compose.yaml --profile services up --build --detach --wait --wait-timeout 300
       - name: Use the system as a client would
         run: bash deploy/smoke-test.sh
+      - name: Scan the images
+        run: bash deploy/scan-images.sh
       - name: Show the logs
         if: failure()
         run: docker compose -f deploy/compose.yaml --profile services logs

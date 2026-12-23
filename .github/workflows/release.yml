@@ -1,0 +1,47 @@
+name: Release
+
+# Push a tag such as v1.2.0 to publish the images. See docs/operations/releasing.md
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Only this job may write, and only packages.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Name the images
+        run: |
+          {
+            echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "IMAGE_TAG=${GITHUB_REF_NAME#v}"
+            echo "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            echo "SOURCE_COMMIT=$GITHUB_SHA"
+          } >> "$GITHUB_ENV"
+      # Test exactly the images that will be published. Building them again later could give different ones.
+      - name: Build and start everything
+        run: docker compose -f deploy/compose.yaml --profile services up --build --detach --wait --wait-timeout 300
+      - name: Use the system as a client would
+        run: bash deploy/smoke-test.sh
+      - name: Scan the images
+        run: bash deploy/scan-images.sh
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          docker compose -f deploy/compose.yaml --profile services push gateway command-service query-api projector notification-service
