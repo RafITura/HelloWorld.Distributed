@@ -33,6 +33,7 @@ public static class InfrastructureServices
         services.AddEventPublisher(kafkaServers);
         services.AddSingleton(new OutboxOptions(connectionString));
         services.AddHostedService<OutboxPublisher>();
+        services.AddHostedService<OutboxMonitor>();
 
         services.AddSingleton<DatabaseCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<DatabaseCleanup>());

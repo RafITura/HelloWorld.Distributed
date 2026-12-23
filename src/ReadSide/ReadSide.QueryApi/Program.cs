@@ -5,6 +5,7 @@ using HelloWorld.ServiceDefaults;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("query-api");
 
 builder.Services.AddTokenSecurity();
 builder.Services.AddProblemDetails();

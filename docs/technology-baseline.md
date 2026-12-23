@@ -23,7 +23,6 @@ a throwaway `net10.0` project, which does not prove runtime behaviour.
 | Telemetry | OpenTelemetry.Extensions.Hosting | 1.22.0 |
 | Telemetry | OpenTelemetry.Instrumentation.AspNetCore | 1.22.0 |
 | Telemetry | OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.22.0 |
-| Database tracing | Npgsql.OpenTelemetry | 10.0.4 |
 | Tests | xunit.v3.mtp-off | 4.0.4 |
 | Tests | xunit.runner.visualstudio | 4.0.2 |
 | Tests | Microsoft.Extensions.Hosting | 10.0.16 |

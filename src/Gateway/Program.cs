@@ -3,6 +3,7 @@ using HelloWorld.ServiceDefaults;
 using Yarp.ReverseProxy.Forwarder;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("gateway");
 var limits = builder.Configuration.GetSection("Limits").Get<GatewayLimits>() ?? new GatewayLimits();
 
 // Larger requests are refused here, before they use any service's resources.

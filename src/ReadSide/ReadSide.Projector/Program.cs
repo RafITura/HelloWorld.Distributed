@@ -6,6 +6,7 @@ using HelloWorld.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("projector");
 
 builder.Services.AddReadDatabase(builder.Configuration.GetRequired("ConnectionStrings:ReadDb"));
 builder.Services.AddEventConsumer<GreetingProjection>(new ConsumerOptions

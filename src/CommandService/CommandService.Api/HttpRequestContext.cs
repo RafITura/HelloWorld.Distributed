@@ -16,7 +16,7 @@ internal sealed partial class HttpRequestContext(IHttpContextAccessor accessor) 
     private HttpContext Context => accessor.HttpContext
         ?? throw new InvalidOperationException("There is no current HTTP request.");
 
-    public static Task AssignCorrelationIdAsync(HttpContext context, RequestDelegate next)
+    public static async Task AssignCorrelationIdAsync(HttpContext context, RequestDelegate next)
     {
         // The value reaches logs and events, so arbitrary text from callers is not accepted.
         var supplied = context.Request.Headers[HeaderName].ToString();
@@ -29,7 +29,9 @@ internal sealed partial class HttpRequestContext(IHttpContextAccessor accessor) 
             return Task.CompletedTask;
         });
 
-        return next(context);
+        var logger = context.RequestServices.GetRequiredService<ILogger<HttpRequestContext>>();
+        using var logScope = logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = correlationId });
+        await next(context);
     }
 
     [GeneratedRegex(@"\A[A-Za-z0-9._-]{1,64}\z")]

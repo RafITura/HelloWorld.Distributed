@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Confluent.Kafka;
@@ -99,43 +100,61 @@ internal sealed partial class EventConsumer<THandler>(
 
     private async Task ProcessAsync(IConsumer<byte[]?, byte[]?> consumer, ConsumeResult<byte[]?, byte[]?> result, CancellationToken stoppingToken)
     {
+        using var activity = MessagingTelemetry.StartProcessing(result, options.GroupId);
+
         try
         {
-            await HandleAsync(EventSerializer.Deserialize(result.Message.Value), stoppingToken);
+            var integrationEvent = EventSerializer.Deserialize(result.Message.Value);
+            activity?.SetTag("event.type", integrationEvent.EventType).SetTag("greeting.id", integrationEvent.AggregateId);
+
+            await HandleAsync(integrationEvent, stoppingToken);
             Complete(consumer, result);
+            MessagingTelemetry.RecordDelay(timeProvider.GetUtcNow() - integrationEvent.OccurredAtUtc, options.GroupId, integrationEvent.EventType);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
             throw;
         }
-        catch (InvalidEventException exception)
-        {
-            await DeadLetterAsync(consumer, result, exception);
-        }
-        catch (UnsupportedEventException exception)
-        {
-            // This consumer is outdated. Waiting keeps every event until a newer version is deployed.
-            LogUnsupported(exception, result.TopicPartitionOffset);
-            RetryLater(consumer, result);
-        }
-        catch (Exception exception) when (exception is TimeoutException || options.IsTransient(exception))
-        {
-            LogTransientFailure(exception, result.TopicPartitionOffset);
-            RetryLater(consumer, result);
-        }
         catch (Exception exception)
         {
-            var failures = ++GetRetry(result.TopicPartition).UnknownFailures;
-            LogUnknownFailure(exception, result.TopicPartitionOffset, failures, options.MaxAttempts);
+            activity?.SetStatus(ActivityStatusCode.Error, exception.GetType().Name);
+            await HandleFailureAsync(consumer, result, exception);
+        }
+    }
 
-            if (failures >= options.MaxAttempts)
-            {
-                await DeadLetterAsync(consumer, result, exception);
-            }
-            else
-            {
+    private async Task HandleFailureAsync(IConsumer<byte[]?, byte[]?> consumer, ConsumeResult<byte[]?, byte[]?> result, Exception failure)
+    {
+        switch (failure)
+        {
+            case InvalidEventException:
+                await DeadLetterAsync(consumer, result, failure);
+                break;
+
+            case UnsupportedEventException:
+                // This consumer is outdated. Waiting keeps every event until a newer version is deployed.
+                LogUnsupported(failure, result.TopicPartitionOffset);
                 RetryLater(consumer, result);
-            }
+                break;
+
+            case var _ when failure is TimeoutException || options.IsTransient(failure):
+                LogTransientFailure(failure, result.TopicPartitionOffset);
+                RetryLater(consumer, result);
+                break;
+
+            default:
+                var failures = ++GetRetry(result.TopicPartition).UnknownFailures;
+                LogUnknownFailure(failure, result.TopicPartitionOffset, failures, options.MaxAttempts);
+
+                if (failures >= options.MaxAttempts)
+                {
+                    await DeadLetterAsync(consumer, result, failure);
+                }
+                else
+                {
+                    RetryLater(consumer, result);
+                }
+
+                break;
         }
     }
 
@@ -144,6 +163,11 @@ internal sealed partial class EventConsumer<THandler>(
         using var timeout = new CancellationTokenSource(options.HandlerTimeout, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, stoppingToken);
         await using var scope = scopes.CreateAsyncScope();
+        using var logScope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["EventId"] = integrationEvent.EventId,
+            ["CorrelationId"] = integrationEvent.CorrelationId,
+        });
 
         try
         {
