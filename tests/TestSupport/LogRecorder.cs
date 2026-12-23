@@ -8,7 +8,9 @@ public sealed class LogRecorder : ILoggerProvider, ILogger
 {
     private readonly ConcurrentQueue<string> _messages = [];
 
-    public bool Contains(string text) => _messages.Any(message => message.Contains(text, StringComparison.Ordinal));
+    public bool Contains(string text) => Count(text) > 0;
+
+    public int Count(string text) => _messages.Count(message => message.Contains(text, StringComparison.Ordinal));
 
     public ILogger CreateLogger(string categoryName) => this;
 

@@ -15,6 +15,8 @@ public sealed class TestKafka : IAsyncDisposable
     private readonly KafkaContainer _container = new KafkaBuilder(Image)
         // Kafka normally waits three seconds for more members before a new group starts.
         .WithEnvironment("KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS", "0")
+        // As in deploy/compose.yaml, so a missing topic is an error here too.
+        .WithEnvironment("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false")
         .Build();
 
     private TestKafka()

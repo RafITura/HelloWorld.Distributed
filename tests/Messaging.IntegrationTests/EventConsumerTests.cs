@@ -97,6 +97,24 @@ public sealed class EventConsumerTests(KafkaFixture fixture)
     }
 
     [Fact]
+    public async Task An_event_that_cannot_be_dead_lettered_is_not_skipped()
+    {
+        await using var scenario = await ConsumerScenario.CreateAsync(fixture.Kafka, withDeadLetterTopic: false);
+        var behindIt = ConsumerScenario.Event();
+        await scenario.SendAsync("damaged");
+        await scenario.SendAsync(behindIt);
+
+        await scenario.StartConsumerAsync();
+        await Eventually.TrueAsync(() => scenario.LogLevels.Contains(LogLevel.Error), "dead-lettering fails");
+        Assert.Empty(scenario.Deliveries);
+        Assert.Equal(0, await scenario.GetCommittedCountAsync());
+
+        await scenario.CreateDeadLetterTopicAsync();
+        await Eventually.TrueAsync(() => scenario.Handled.Contains(behindIt), "the consumer continues after the repair");
+        Assert.Single(scenario.ReadDeadLetters());
+    }
+
+    [Fact]
     public async Task An_unknown_failure_is_dead_lettered_after_five_attempts()
     {
         await using var scenario = await ConsumerScenario.CreateAsync(fixture.Kafka);

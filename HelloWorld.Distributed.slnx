@@ -26,6 +26,7 @@
     <Project Path="tests/CommandService.IntegrationTests/CommandService.IntegrationTests.csproj" />
     <Project Path="tests/CommandService.UnitTests/CommandService.UnitTests.csproj" />
     <Project Path="tests/Contracts.Tests/Contracts.Tests.csproj" />
+    <Project Path="tests/EndToEnd.Tests/EndToEnd.Tests.csproj" />
     <Project Path="tests/Gateway.IntegrationTests/Gateway.IntegrationTests.csproj" />
     <Project Path="tests/Messaging.IntegrationTests/Messaging.IntegrationTests.csproj" />
     <Project Path="tests/NotificationService.IntegrationTests/NotificationService.IntegrationTests.csproj" />
