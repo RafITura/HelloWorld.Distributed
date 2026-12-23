@@ -36,6 +36,10 @@ public static class Telemetry
         {
             // Sent in the background. If the collector is down, telemetry is dropped and requests go on.
             telemetry.UseOtlpExporter();
+
+            // The default is a minute. The collector forgets silent services after a minute, so graphs would have gaps.
+            builder.Services.Configure<MetricReaderOptions>(options =>
+                options.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 10_000);
         }
     }
 
