@@ -43,7 +43,8 @@ service advisory, [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-
 PostgreSQL, Apache Kafka, Kafka UI, Keycloak, OpenTelemetry Collector, Tempo, Prometheus and Grafana.
 In use: `postgres:17.12`, `apache/kafka:4.3.2`, `kafbat/kafka-ui:v1.5.1`,
 `quay.io/keycloak/keycloak:26.8.4`, `otel/opentelemetry-collector-contrib:0.167.0`, `grafana/tempo:3.1.2`,
-`prom/prometheus:v3.17.0` and `grafana/grafana:13.4.1`. Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
+`prom/prometheus:v3.17.0`, `grafana/grafana:13.4.1`, `dotnet/sdk:10.0.405-noble` and
+`dotnet/aspnet:10.0.16-noble-chiseled-extra`. Each image is pinned to an exact version, never `latest`, in the phase that introduces it.
 
 ## Development machine
 

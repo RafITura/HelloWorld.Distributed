@@ -13,54 +13,19 @@ through a transactional outbox, so no event is lost when Kafka is down. A projec
 read model for the Query API, and the Notification Service reacts to the same events. Clients log in with
 Keycloak and reach everything through the API Gateway. End-to-end tests stop and kill parts of the system
 and check that nothing is lost. Each change can be followed in one trace, and alerts report when changes stop
-flowing. Next, the services themselves move into containers.
+flowing. Everything runs in containers.
 
 ## Run it
 
-Requires the .NET 10 SDK and [Rancher Desktop](https://rancherdesktop.io) with the **dockerd (moby)** engine. Kubernetes is
-not needed and can be switched off. Any other Docker-compatible engine also works.
-
-Start PostgreSQL, Kafka and Keycloak:
+Requires only [Rancher Desktop](https://rancherdesktop.io) with the **dockerd (moby)** engine. Kubernetes is not needed and
+can be switched off. Any other Docker-compatible engine also works.
 
 ```shell
-docker compose -f deploy/compose.yaml up --detach --wait
+docker compose -f deploy/compose.yaml --profile services up --build --detach --wait
 ```
 
-Create the tables:
-
-```shell
-dotnet run --project src/CommandService/CommandService.Api -- migrate
-```
-
-```shell
-dotnet run --project src/ReadSide/ReadSide.Projector -- migrate
-```
-
-```shell
-dotnet run --project src/NotificationService -- migrate
-```
-
-Start each service in its own terminal:
-
-```shell
-dotnet run --project src/CommandService/CommandService.Api
-```
-
-```shell
-dotnet run --project src/ReadSide/ReadSide.Projector
-```
-
-```shell
-dotnet run --project src/ReadSide/ReadSide.QueryApi
-```
-
-```shell
-dotnet run --project src/NotificationService
-```
-
-```shell
-dotnet run --project src/Gateway
-```
+This builds the services, creates the databases, tables and topics, and starts everything. The first run
+downloads several images. Afterwards, the API is at http://localhost:5100.
 
 Log in as `alice` or `bob` and copy the `access_token`, which lasts 15 minutes. The password is only for
 this local setup:
@@ -83,6 +48,38 @@ curl -i http://localhost:5100/api/v1/greetings -H "Authorization: Bearer <token>
 
 The OpenAPI documents are at `/openapi/v1.json` on ports 5101 and 5102. Browse topics and events in Kafka UI at
 `http://localhost:8088`, and manage users in Keycloak at `http://127.0.0.1:8085` as `admin` with the same password.
+
+Stop everything and keep the data:
+
+```shell
+docker compose -f deploy/compose.yaml --profile services --profile observability stop
+```
+
+### Run the services from source
+
+To debug a service, run it outside its container. This requires the .NET 10 SDK. Start only what the services need:
+
+```shell
+docker compose -f deploy/compose.yaml up --detach --wait
+```
+
+Create or update the tables:
+
+```shell
+dotnet run --project src/CommandService/CommandService.Api -- migrate
+```
+
+```shell
+dotnet run --project src/ReadSide/ReadSide.Projector -- migrate
+```
+
+```shell
+dotnet run --project src/NotificationService -- migrate
+```
+
+Then start each service in its own terminal with `dotnet run --project <folder>`. The folders are
+`src/CommandService/CommandService.Api`, `src/ReadSide/ReadSide.Projector`, `src/ReadSide/ReadSide.QueryApi`,
+`src/NotificationService` and `src/Gateway`. Stop the containers of the same services first.
 
 ## Watch it
 

@@ -31,6 +31,7 @@ tests/
   Messaging.IntegrationTests/         Phase 7   Consumer failures, restarts, ordering
   TestSupport/                        Phase 7   PostgreSQL and Kafka containers for tests
   EndToEnd.Tests/                     Phase 11  The whole system during outages and crashes
+Dockerfile                            Phase 13  Builds all five service images
 deploy/                               Phase 6   Compose files, monitoring and configuration
 docs/
 ```
