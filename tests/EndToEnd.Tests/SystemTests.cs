@@ -52,6 +52,16 @@ public sealed class SystemTests(GreetingSystem system)
     }
 
     [Fact]
+    public async Task Log_levels_from_the_settings_apply()
+    {
+        using var alice = await system.LogInAsync("alice");
+        await CreateAsync(alice, "Quiet, please");
+
+        Assert.True(system.CommandService.HasLogged("CreateGreetingCommand"));
+        Assert.False(system.CommandService.HasLogged("Request finished"));
+    }
+
+    [Fact]
     public async Task Writes_survive_a_Kafka_outage_and_a_crash()
     {
         var alice = await system.LogInAsync("alice");
