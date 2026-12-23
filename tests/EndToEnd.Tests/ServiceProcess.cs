@@ -28,9 +28,9 @@ internal sealed class ServiceProcess(string name, string projectFolder, Dictiona
         return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 
-    public async Task MigrateAsync()
+    public async Task MigrateAsync(string ownerConnection)
     {
-        using var process = Launch("migrate");
+        using var process = Launch(new(settings) { ["ConnectionStrings:Migrations"] = ownerConnection }, "migrate");
         await process.WaitForExitAsync();
 
         if (process.ExitCode != 0)
@@ -41,7 +41,7 @@ internal sealed class ServiceProcess(string name, string projectFolder, Dictiona
 
     public async Task StartAsync()
     {
-        _process = Launch("--urls", Address);
+        _process = Launch(settings, "--urls", Address);
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
 
         await Eventually.TrueAsync(
@@ -94,7 +94,7 @@ internal sealed class ServiceProcess(string name, string projectFolder, Dictiona
         return new StreamWriter(Path.Combine(folder.FullName, $"{name}.log")) { AutoFlush = true };
     }
 
-    private Process Launch(params string[] arguments)
+    private Process Launch(Dictionary<string, string> environment, params string[] arguments)
     {
         // Use the same build configuration as the tests: bin/<configuration>/<framework>.
         var framework = new DirectoryInfo(AppContext.BaseDirectory);
@@ -111,7 +111,7 @@ internal sealed class ServiceProcess(string name, string projectFolder, Dictiona
         // Not Development, so nothing comes from a developer's settings.
         start.Environment["ASPNETCORE_ENVIRONMENT"] = "EndToEnd";
 
-        foreach (var (key, value) in settings)
+        foreach (var (key, value) in environment)
         {
             start.Environment[key.Replace(":", "__", StringComparison.Ordinal)] = value;
         }

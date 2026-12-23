@@ -4,6 +4,11 @@ using HelloWorld.ReadSide.QueryApi;
 using HelloWorld.ServiceDefaults;
 using Npgsql;
 
+if (await HealthProbe.HandleAsync(args))
+{
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry("query-api");
 

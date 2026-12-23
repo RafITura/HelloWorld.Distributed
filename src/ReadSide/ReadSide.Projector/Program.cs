@@ -5,10 +5,19 @@ using HelloWorld.ReadSide.Projector;
 using HelloWorld.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
+if (await HealthProbe.HandleAsync(args))
+{
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry("projector");
 
-builder.Services.AddReadDatabase(builder.Configuration.GetRequired("ConnectionStrings:ReadDb"));
+// Only migrations use the account that may change tables. The running service never sees its password.
+var isMigration = args is ["migrate"];
+var database = isMigration ? "ConnectionStrings:Migrations" : "ConnectionStrings:ReadDb";
+
+builder.Services.AddReadDatabase(builder.Configuration.GetRequired(database));
 builder.Services.AddEventConsumer<GreetingProjection>(new ConsumerOptions
 {
     BootstrapServers = builder.Configuration.GetRequired("Kafka:BootstrapServers"),
@@ -20,7 +29,7 @@ builder.Services.AddEventConsumer<GreetingProjection>(new ConsumerOptions
 var app = builder.Build();
 
 // The projector owns the read model, so it also owns its migrations. The Query API cannot change it.
-if (args is ["migrate"])
+if (isMigration)
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<ReadDbContext>().Database.MigrateAsync();
