@@ -1,5 +1,40 @@
 name: helloworld-distributed
 
+# "up" starts what the services need. "--profile services up" also starts the services themselves, and
+# "--profile observability" adds monitoring.
+
+x-service: &service
+  profiles: [services]
+  restart: on-failure
+  # A service has no reason to change its own files or to hold any special right.
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  # Longer than the 30 seconds that .NET allows for finishing current work.
+  stop_grace_period: 35s
+
+# A migration runs once before its service starts. Only it knows the database owner's password.
+x-migration: &migration
+  <<: *service
+  restart: "no"
+  command: ["migrate"]
+  depends_on:
+    postgres-databases:
+      condition: service_completed_successfully
+
+x-telemetry: &telemetry
+  # Without monitoring, nothing answers here and telemetry is dropped.
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+
+x-login: &login
+  # Keys come from Keycloak's address inside this network. Tokens still name the public one as issuer.
+  Authentication__Schemes__Bearer__MetadataAddress: http://keycloak:8080/realms/helloworld/.well-known/openid-configuration
+  Authentication__Schemes__Bearer__RequireHttpsMetadata: "false"
+  Authentication__Schemes__Bearer__ValidAudiences__0: greetings-api
+  # ASP.NET Core warns that it cannot save its cookie keys. These services use no cookies.
+  Logging__LogLevel__Microsoft.AspNetCore.DataProtection: Error
+
 services:
   postgres:
     image: postgres:17.12
@@ -97,6 +132,8 @@ services:
     environment:
       # Tokens name this address as their issuer, and services accept no other.
       KC_HOSTNAME: http://127.0.0.1:8085
+      # Services in containers fetch keys from keycloak:8080, because 127.0.0.1 is their own container.
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: local-dev-only
@@ -111,6 +148,95 @@ services:
       timeout: 5s
       retries: 20
       start_period: 60s
+
+  gateway:
+    <<: *service
+    build: { context: .., args: { SERVICE: gateway } }
+    image: helloworld/gateway:local
+    environment:
+      <<: [*telemetry, *login]
+      ReverseProxy__Clusters__commands__Destinations__local__Address: http://command-service:8080
+      ReverseProxy__Clusters__queries__Destinations__local__Address: http://query-api:8080
+    ports:
+      # The only way in. The other services have no port on this machine.
+      - "127.0.0.1:5100:8080"
+
+  command-migration:
+    <<: *migration
+    build: { context: .., args: { SERVICE: command-service } }
+    image: helloworld/command-service:local
+    environment:
+      ConnectionStrings__Migrations: Host=postgres;Database=command_db;Username=command_owner;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+
+  command-service:
+    <<: *service
+    build: { context: .., args: { SERVICE: command-service } }
+    image: helloworld/command-service:local
+    environment:
+      <<: [*telemetry, *login]
+      ConnectionStrings__CommandDb: Host=postgres;Database=command_db;Username=command_service;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+    depends_on:
+      command-migration:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  read-migration:
+    <<: *migration
+    build: { context: .., args: { SERVICE: projector } }
+    image: helloworld/projector:local
+    environment:
+      ConnectionStrings__Migrations: Host=postgres;Database=read_db;Username=read_side_owner;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+
+  projector:
+    <<: *service
+    build: { context: .., args: { SERVICE: projector } }
+    image: helloworld/projector:local
+    environment:
+      <<: *telemetry
+      ConnectionStrings__ReadDb: Host=postgres;Database=read_db;Username=read_side_projector;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+    depends_on:
+      read-migration:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  query-api:
+    <<: *service
+    build: { context: .., args: { SERVICE: query-api } }
+    image: helloworld/query-api:local
+    environment:
+      <<: [*telemetry, *login]
+      ConnectionStrings__ReadDb: Host=postgres;Database=read_db;Username=read_side_query;Password=local-dev-only;GSS Encryption Mode=Disable
+    depends_on:
+      read-migration:
+        condition: service_completed_successfully
+
+  notification-migration:
+    <<: *migration
+    build: { context: .., args: { SERVICE: notification-service } }
+    image: helloworld/notification-service:local
+    environment:
+      ConnectionStrings__Migrations: Host=postgres;Database=notification_db;Username=notification_owner;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+
+  notification-service:
+    <<: *service
+    build: { context: .., args: { SERVICE: notification-service } }
+    image: helloworld/notification-service:local
+    environment:
+      <<: *telemetry
+      ConnectionStrings__NotificationDb: Host=postgres;Database=notification_db;Username=notification_service;Password=local-dev-only;GSS Encryption Mode=Disable
+      Kafka__BootstrapServers: kafka:19092
+    depends_on:
+      notification-migration:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
 
   # Monitoring is optional: start it with "--profile observability". Services work without it.
   otel-collector:

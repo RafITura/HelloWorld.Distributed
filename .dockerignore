@@ -1,0 +1,12 @@
+# Only what the build needs. Anything else would slow it down or leak into an image.
+*
+!src
+!.editorconfig
+!Directory.Build.props
+!Directory.Packages.props
+!global.json
+!nuget.config
+
+**/bin
+**/obj
+**/appsettings.Development.json
