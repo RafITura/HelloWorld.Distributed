@@ -31,5 +31,7 @@ COPY --from=build /out/${SERVICE} .
 # The debugging interface needs a writable disk, and these containers have none.
 ENV DOTNET_EnableDiagnostics=0
 EXPOSE 8080
+# Already the default of this base image. Stated here so that another base cannot bring root back.
+USER $APP_UID
 HEALTHCHECK --interval=10s --timeout=5s --retries=3 --start-period=30s --start-interval=1s CMD ["/app/service", "healthcheck"]
 ENTRYPOINT ["/app/service"]
