@@ -1,0 +1,72 @@
+# What each alert means and what to do: docs/operations/monitoring.md
+# Tests: alerts.test.yml
+groups:
+  - name: greetings
+    rules:
+      - alert: OutboxStuck
+        expr: max(greetings_outbox_oldest_pending_age_seconds) > 60
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: Changes are saved but not published. The oldest has waited {{ $value | humanizeDuration }}.
+
+      - alert: OutboxUnknown
+        expr: absent(greetings_outbox_pending)
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: The outbox is not being measured. The Command Service or its database is down.
+
+      - alert: PoisonedEvent
+        expr: max(greetings_outbox_poisoned) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: Kafka will never accept {{ $value }} event(s). Later changes to those greetings are held back.
+
+      # Per partition, because one stuck partition is invisible while the others make progress.
+      - alert: ConsumerStuck
+        expr: |
+          max by (group, topic, partition) (kafka_consumer_group_lag_ratio) > 0
+          and
+          max by (group, topic, partition) (delta(kafka_consumer_group_offset_ratio[2m])) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.group }} makes no progress on partition {{ $labels.partition }}. {{ $value }} event(s) are waiting."
+
+      - alert: DeadLetters
+        expr: sum by (topic) (delta(kafka_partition_current_offset_ratio{topic=~".*[.]dlt"}[1h])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: A consumer gave up on an event in the last hour. See {{ $labels.topic }}.
+
+      - alert: GatewayErrors
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{job="gateway", http_response_status_code=~"5.."}[5m]))
+          /
+          sum(rate(http_server_request_duration_seconds_count{job="gateway"}[5m])) > 0.05
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of requests fail."
+
+      # Names each service seen in the last day that is silent now.
+      - alert: ServiceSilent
+        expr: |
+          (
+            group by (job) (last_over_time(target_info{job!="collector"}[1d]))
+            unless
+            group by (job) (target_info)
+          )
+          and on () up{job="collector"} == 1
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} sends no metrics. It is probably down."
+
+      - alert: MonitoringDown
+        expr: up{job="collector"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: The collector cannot be reached, so the other alerts are blind.
