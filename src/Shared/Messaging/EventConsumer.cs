@@ -65,6 +65,10 @@ internal sealed partial class EventConsumer<THandler>(
             GroupId = options.GroupId,
             AutoOffsetReset = AutoOffsetReset.Earliest,
 
+            // How long a crashed consumer keeps its partitions. The default of 45 seconds is a long time
+            // to serve stale data. Heartbeats have their own thread, so slow handlers are not affected.
+            SessionTimeoutMs = 10_000,
+
             // Kafka commits in the background, but only the offsets this class has stored.
             EnableAutoCommit = true,
             EnableAutoOffsetStore = false,

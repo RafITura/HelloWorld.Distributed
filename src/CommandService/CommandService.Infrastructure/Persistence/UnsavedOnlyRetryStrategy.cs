@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 namespace HelloWorld.CommandService.Infrastructure.Persistence;
@@ -8,7 +9,8 @@ namespace HelloWorld.CommandService.Infrastructure.Persistence;
 /// <summary>
 /// Retries temporary failures, but only until the commit is sent. After that, a lost connection leaves
 /// the outcome unknown. If the commit had succeeded, a retry would collide with its own row and tell the
-/// user about a duplicate or a conflict that does not exist.
+/// user about a duplicate or a conflict that does not exist. Timeouts are never retried: the user has
+/// waited long enough, and more work would not help a database that is already too slow.
 /// </summary>
 internal sealed class UnsavedOnlyRetryStrategy(ExecutionStrategyDependencies dependencies)
     : NpgsqlRetryingExecutionStrategy(dependencies, MaxRetries, _maxDelay, errorCodesToAdd: null)
@@ -19,7 +21,9 @@ internal sealed class UnsavedOnlyRetryStrategy(ExecutionStrategyDependencies dep
     private static readonly TimeSpan _maxDelay = TimeSpan.FromSeconds(1);
 
     protected override bool ShouldRetryOn(Exception? exception) =>
-        Dependencies.CurrentContext.Context is CommandDbContext { CommitWasSent: false } && base.ShouldRetryOn(exception);
+        Dependencies.CurrentContext.Context is CommandDbContext { CommitWasSent: false }
+        && exception is not NpgsqlException { InnerException: TimeoutException }
+        && base.ShouldRetryOn(exception);
 }
 
 /// <summary>Tells the retry strategy how far the current transaction got.</summary>

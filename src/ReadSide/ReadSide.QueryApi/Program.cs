@@ -21,9 +21,9 @@ builder.Services.AddMediatR(configuration => configuration
     .RegisterServicesFromAssemblyContaining<Program>()
     .AddOpenBehavior(typeof(ValidationBehavior<,>)));
 
-// Reads change nothing, so any temporary failure may be retried. Short limits keep users from waiting.
+// Short limits, so that the service answers before the gateway gives up after ten seconds.
 var readDb = new NpgsqlConnectionStringBuilder(builder.Configuration.GetRequired("ConnectionStrings:ReadDb")) { Timeout = 2, CommandTimeout = 5 };
-builder.Services.AddReadDatabase(readDb.ConnectionString, npgsql => npgsql.EnableRetryOnFailure(maxRetryCount: 2, maxRetryDelay: TimeSpan.FromSeconds(1), errorCodesToAdd: null));
+builder.Services.AddReadDatabase(readDb.ConnectionString, npgsql => npgsql.ExecutionStrategy(dependencies => new ReadRetryStrategy(dependencies)));
 
 var app = builder.Build();
 
