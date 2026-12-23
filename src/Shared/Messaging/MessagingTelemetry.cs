@@ -23,7 +23,7 @@ internal static class MessagingTelemetry
         "greetings.consumer.delay",
         "s",
         "Time from a change until a consumer has handled its event.",
-        advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 300, 900, 3600] });
+        advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300, 900, 3600] });
 
     public static Activity? StartPublishing(string topic, string? traceParent)
     {
