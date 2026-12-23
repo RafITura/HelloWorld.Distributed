@@ -63,7 +63,21 @@ public sealed class TestKafka : IAsyncDisposable
             EnableAutoCommit = false,
         }).Build();
 
-        var partitions = admin.GetMetadata(topic, timeout).Topics.Single().Partitions
+        var metadata = admin.GetMetadata(topic, timeout).Topics.Single();
+
+        // A busy broker can answer that it does not know the topic. That is not the same as an empty topic.
+        for (var attempt = 0; metadata.Error.IsError || metadata.Partitions.Count == 0; attempt++)
+        {
+            if (attempt == 50)
+            {
+                throw new InvalidOperationException($"Kafka does not describe {topic}: {metadata.Error}.");
+            }
+
+            Thread.Sleep(100);
+            metadata = admin.GetMetadata(topic, timeout).Topics.Single();
+        }
+
+        var partitions = metadata.Partitions
             .Select(partition => new TopicPartition(topic, partition.PartitionId))
             .ToList();
         var expected = partitions.Sum(partition => consumer.QueryWatermarkOffsets(partition, timeout).High.Value);
