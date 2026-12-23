@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Confluent.Kafka;
 
@@ -16,20 +17,29 @@ public interface IEventPublisher
 
 internal sealed class EventPublisher(IProducer<byte[]?, byte[]?> producer) : IEventPublisher
 {
-    public Task PublishAsync(string topic, OutgoingMessage message)
+    public async Task PublishAsync(string topic, OutgoingMessage message)
     {
+        using var activity = MessagingTelemetry.StartPublishing(topic, message.TraceParent);
         var headers = new Headers();
 
-        if (message.TraceParent is not null)
+        if ((activity?.Id ?? message.TraceParent) is { } traceParent)
         {
-            headers.Add("traceparent", Encoding.UTF8.GetBytes(message.TraceParent));
+            headers.Add(MessagingTelemetry.TraceParentHeader, Encoding.UTF8.GetBytes(traceParent));
         }
 
-        return producer.ProduceAsync(topic, new Message<byte[]?, byte[]?>
+        try
         {
-            Key = Encoding.UTF8.GetBytes(message.Key),
-            Value = Encoding.UTF8.GetBytes(message.Value),
-            Headers = headers,
-        });
+            await producer.ProduceAsync(topic, new Message<byte[]?, byte[]?>
+            {
+                Key = Encoding.UTF8.GetBytes(message.Key),
+                Value = Encoding.UTF8.GetBytes(message.Value),
+                Headers = headers,
+            });
+        }
+        catch (KafkaException exception)
+        {
+            activity?.SetStatus(ActivityStatusCode.Error, exception.Error.Code.ToString());
+            throw;
+        }
     }
 }

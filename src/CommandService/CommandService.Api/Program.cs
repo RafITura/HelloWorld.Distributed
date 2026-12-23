@@ -4,6 +4,7 @@ using HelloWorld.CommandService.Infrastructure;
 using HelloWorld.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("command-service");
 
 // A valid request is well under 2 KB. Kestrel's default limit is about 30 MB.
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);

@@ -51,6 +51,8 @@ public sealed class GreetingSystem : IAsyncLifetime
 
     internal ServiceProcess Projector => _services[1];
 
+    internal ServiceProcess NotificationService => _services[3];
+
     internal ServiceProcess Gateway => _services[4];
 
     public IContainer Postgres => _postgres;

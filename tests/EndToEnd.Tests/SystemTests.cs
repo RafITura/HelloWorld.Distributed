@@ -38,6 +38,20 @@ public sealed class SystemTests(GreetingSystem system)
     }
 
     [Fact]
+    public async Task One_trace_follows_a_change_through_every_step()
+    {
+        var alice = await system.LogInAsync("alice");
+        var traceId = ActivityTraceId.CreateRandom().ToHexString();
+        alice.DefaultRequestHeaders.Add("traceparent", $"00-{traceId}-00f067aa0ba902b7-01");
+
+        await CreateAsync(alice, "Follow me");
+
+        // Through the gateway, the request, the outbox, Kafka and a consumer.
+        Assert.True(system.CommandService.HasLogged(traceId));
+        await Eventually.TrueAsync(() => system.NotificationService.HasLogged(traceId), "the trace continues after Kafka");
+    }
+
+    [Fact]
     public async Task Writes_survive_a_Kafka_outage_and_a_crash()
     {
         var alice = await system.LogInAsync("alice");

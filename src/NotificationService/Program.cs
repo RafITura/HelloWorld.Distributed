@@ -5,6 +5,7 @@ using HelloWorld.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry("notification-service");
 var connectionString = builder.Configuration.GetRequired("ConnectionStrings:NotificationDb");
 
 builder.Services.AddDbContext<NotificationDbContext>(options => options.UseNpgsql(connectionString));
